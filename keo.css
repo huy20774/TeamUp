@@ -1005,6 +1005,58 @@ body.modal-open {
   text-align: center;
 }
 
+/* Tìm sân 2 chiều & giải mã link Google Maps */
+.maps-resolve-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.maps-resolve-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ac-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ac-source {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(22, 27, 100, 0.08);
+  color: var(--navy);
+}
+
+.ac-source-d1 {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.ac-source-local {
+  background: rgba(255, 46, 99, 0.1);
+  color: var(--pink-dark);
+}
+
+.field-hint.warn {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .maps-resolve-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media (max-width: 640px) {
   .form-row-2 {
     grid-template-columns: 1fr;

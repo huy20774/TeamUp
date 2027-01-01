@@ -29,10 +29,7 @@ const HCMC_DISTRICTS = [
 
 const SPORT_LABELS = {
   football: 'Bóng đá',
-  basketball: 'Bóng rổ',
   badminton: 'Cầu lông',
-  pickleball: 'Pickleball',
-  tennis: 'Tennis (Quần vợt)',
   swimming: 'Bơi lội',
 };
 
@@ -60,39 +57,27 @@ const VN_PHONE_REGEX = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
 
 // Quy tắc nhận diện môn khớp với Worker
 const SPORT_RULES = {
+  badminton: {
+    label: 'Cầu lông',
+    keywords: ['cau long', 'badminton', 'smash'],
+  },
   football: {
     label: 'Bóng đá',
     keywords: ['bong da', 'football', 'soccer', 'futsal', 'san co', 'san 5', 'san 7', 'san 11'],
   },
-  basketball: {
-    label: 'Bóng rổ',
-    keywords: ['bong ro', 'basketball', 'streetball'],
-  },
-  badminton: {
-    label: 'Cầu lông',
-    keywords: ['cau long', 'badminton'],
-    weakKeywords: ['smash'],
-  },
-  pickleball: {
-    label: 'Pickleball',
-    keywords: ['pickleball', 'pickle ball'],
-  },
-  tennis: {
-    label: 'Tennis (Quần vợt)',
-    keywords: ['tennis', 'quan vot'],
-  },
   swimming: {
     label: 'Bơi lội',
-    keywords: ['ho boi', 'be boi', 'boi loi', 'swimming', 'aquatic'],
-    weakKeywords: ['pool'],
+    keywords: ['ho boi', 'be boi', 'boi loi', 'swimming', 'pool', 'aquatic'],
   },
 };
 
 const OTHER_SPORT_KEYWORDS = [
   'bong chuyen',
   'volleyball',
-  'bong ban',
-  'table tennis',
+  'tennis',
+  'pickleball',
+  'bong ro',
+  'basketball',
   'billiards',
   'bida',
 ];
@@ -120,6 +105,10 @@ const state = {
   chatLoading: false,
   chatViewerPid: null,
   activeMatchId: null,
+  resolvedVenueSnapshot: null,
+  clientEditedAfterMapsPick: false,
+  lastCreateWarning: null,
+  confirmResolver: null,
 };
 
 const els = {
@@ -155,6 +144,7 @@ const els = {
   btnResolveMaps: document.getElementById('btnResolveMaps'),
   mapsResolveStatus: document.getElementById('mapsResolveStatus'),
   venueGeoStatus: document.getElementById('venueGeoStatus'),
+  venueMismatchWarning: document.getElementById('venueMismatchWarning'),
   cLat: document.getElementById('cLat'),
   cLng: document.getElementById('cLng'),
   cVenueSource: document.getElementById('cVenueSource'),
@@ -170,6 +160,14 @@ const els = {
   detailModalTitle: document.getElementById('detailModalTitle'),
   detailContent: document.getElementById('detailContent'),
   btnCloseDetail: document.getElementById('btnCloseDetail'),
+  confirmModal: document.getElementById('confirmModal'),
+  confirmModalTitle: document.getElementById('confirmModalTitle'),
+  confirmModalLead: document.getElementById('confirmModalLead'),
+  confirmWarningList: document.getElementById('confirmWarningList'),
+  confirmModalNote: document.getElementById('confirmModalNote'),
+  btnCloseConfirm: document.getElementById('btnCloseConfirm'),
+  btnConfirmCancel: document.getElementById('btnConfirmCancel'),
+  btnConfirmProceed: document.getElementById('btnConfirmProceed'),
   toast: document.getElementById('toast'),
 };
 
@@ -320,9 +318,6 @@ function detectSportFromName(text = '') {
   for (const [sport, rule] of Object.entries(SPORT_RULES)) {
     if (rule.keywords.some((kw) => hasKeyword(norm, kw))) return sport;
   }
-  for (const [sport, rule] of Object.entries(SPORT_RULES)) {
-    if (rule.weakKeywords?.some((kw) => hasKeyword(norm, kw))) return sport;
-  }
   return null;
 }
 
@@ -427,8 +422,11 @@ function resetVenueFields() {
   els.cMapsUrl.value = '';
   els.mapsResolveStatus.className = 'field-hint';
   els.mapsResolveStatus.textContent = '';
+  state.resolvedVenueSnapshot = null;
+  state.clientEditedAfterMapsPick = false;
   clearVenueCoords();
   hideAllVenueSuggestions();
+  updateVenueMismatchWarning();
 }
 
 function autoPickDistrictFromText(text) {
@@ -464,6 +462,467 @@ function checkVenueSportWarning() {
     return true;
   }
   return false;
+}
+
+const HCMC_BBOX = { minLon: 106.35, minLat: 10.35, maxLon: 107.03, maxLat: 11.16 };
+
+const HCMC_DISTRICT_ALIASES = [
+  {
+    canonical: 'TP. Thủ Đức',
+    names: ['thanh pho thu duc', 'tp thu duc', 'quan thu duc', 'thu duc'],
+    nums: [2, 9],
+  },
+  { canonical: 'Quận 1', names: [], nums: [1] },
+  { canonical: 'Quận 3', names: [], nums: [3] },
+  { canonical: 'Quận 4', names: [], nums: [4] },
+  { canonical: 'Quận 5', names: [], nums: [5] },
+  { canonical: 'Quận 6', names: [], nums: [6] },
+  { canonical: 'Quận 7', names: [], nums: [7] },
+  { canonical: 'Quận 8', names: [], nums: [8] },
+  { canonical: 'Quận 10', names: [], nums: [10] },
+  { canonical: 'Quận 11', names: [], nums: [11] },
+  { canonical: 'Quận 12', names: [], nums: [12] },
+  { canonical: 'Bình Tân', names: ['binh tan'], nums: [] },
+  { canonical: 'Bình Thạnh', names: ['binh thanh'], nums: [] },
+  { canonical: 'Gò Vấp', names: ['go vap'], nums: [] },
+  { canonical: 'Phú Nhuận', names: ['phu nhuan'], nums: [] },
+  { canonical: 'Tân Bình', names: ['tan binh'], nums: [] },
+  { canonical: 'Tân Phú', names: ['tan phu'], nums: [] },
+  { canonical: 'Bình Chánh', names: ['binh chanh'], nums: [] },
+  { canonical: 'Cần Giờ', names: ['can gio'], nums: [] },
+  { canonical: 'Củ Chi', names: ['cu chi'], nums: [] },
+  { canonical: 'Hóc Môn', names: ['hoc mon'], nums: [] },
+  { canonical: 'Nhà Bè', names: ['nha be'], nums: [] },
+];
+
+const STREET_PREFIX_BEFORE_NAME_RE = /\b(?:duong|hem|ngo|pho|lo|khu|chung cu|cau|cong vien|so)\s*$/;
+const ADDR_STOPWORDS = new Set([
+  'duong', 'hem', 'ngo', 'pho', 'so', 'lo', 'khu', 'ap', 'to',
+  'phuong', 'p', 'xa', 'thi', 'tran', 'quan', 'q', 'huyen', 'tp',
+  'thanh', 'viet', 'nam', 'vn', 'ho', 'chi', 'minh', 'hcm', 'tphcm',
+  'street', 'str', 'road', 'rd', 'ward', 'district', 'dist', 'city',
+  'san', 'cau', 'long', 'bong', 'da', 'ro', 'boi', 'loi', 'be', 'clb',
+  'club', 'tennis', 'pickleball', 'ball', 'pickle', 'futsal', 'soccer',
+  'badminton', 'football', 'swimming', 'pool', 'the', 'thao', 'center', 'centre',
+]);
+
+function normalizeViKeepComma(str = '') {
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9,\s]/g, ' ')
+    .replace(/\s*,\s*/g, ' , ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeAddr(str = '') {
+  return normalizeVi(str)
+    .replace(/\b\d{5,6}\b/g, ' ')
+    .replace(/\b(viet nam|vn|thanh pho ho chi minh|tp ho chi minh|ho chi minh|tp hcm|tphcm|hcm|thanh pho|tp|duong|phuong|xa|thi tran)\b/g, ' ')
+    .replace(/\bp\b(?=\s+(?:[a-z]|\d))/g, ' ')
+    .replace(/\bquan\b/g, 'q')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function inHcmcClient(lat, lng) {
+  return (
+    lat >= HCMC_BBOX.minLat &&
+    lat <= HCMC_BBOX.maxLat &&
+    lng >= HCMC_BBOX.minLon &&
+    lng <= HCMC_BBOX.maxLon
+  );
+}
+
+function normalizeDistrictName(raw = '') {
+  const n = normalizeVi(raw);
+  if (!n) return '';
+  if (
+    n === 'thu duc' || n === 'tp thu duc' || n === 'thanh pho thu duc' ||
+    n === 'quan thu duc' || n === 'q thu duc' ||
+    n === 'quan 2' || n === 'q 2' || n === 'q2' || n === 'district 2' ||
+    n === 'quan 9' || n === 'q 9' || n === 'q9' || n === 'district 9'
+  ) {
+    return 'TP. Thủ Đức';
+  }
+  const numMatch = n.match(/^(?:quan|q|district)\s*(10|11|12|1|2|3|4|5|6|7|8|9)$/);
+  if (numMatch) {
+    const num = Number(numMatch[1]);
+    if (num === 2 || num === 9) return 'TP. Thủ Đức';
+    return `Quận ${num}`;
+  }
+  for (const entry of HCMC_DISTRICT_ALIASES) {
+    if (normalizeVi(entry.canonical) === n) return entry.canonical;
+    if (entry.names.includes(n)) return entry.canonical;
+  }
+  return String(raw).trim();
+}
+
+function extractDistrictsFromText(text = '') {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  const normComma = normalizeViKeepComma(raw);
+  const found = new Map();
+
+  const addFound = (canonical, label) => {
+    if (!found.has(canonical)) found.set(canonical, { canonical, label });
+  };
+
+  const numRe = /(?:^|[\s,])(?:quan|q|district)\s*(10|11|12|1|2|3|4|5|6|7|8|9)(?=$|[\s,])/g;
+  let m;
+  while ((m = numRe.exec(normComma)) !== null) {
+    const num = Number(m[1]);
+    if (num === 2 || num === 9) {
+      addFound('TP. Thủ Đức', `Quận ${num} cũ`);
+    } else {
+      addFound(`Quận ${num}`, `Quận ${num}`);
+    }
+  }
+
+  for (const entry of HCMC_DISTRICT_ALIASES) {
+    for (const alias of entry.names) {
+      const re = new RegExp(`(?:^|[\\s,])${alias}(?=$|[\\s,])`, 'g');
+      let nm;
+      while ((nm = re.exec(normComma)) !== null) {
+        const before = normComma.slice(0, nm.index).trimEnd();
+        const after = normComma.slice(nm.index + nm[0].length).trimStart();
+        const precededByStreet = STREET_PREFIX_BEFORE_NAME_RE.test(before);
+        if (precededByStreet && after.length > 0 && !after.startsWith(',')) {
+          continue;
+        }
+        addFound(entry.canonical, entry.canonical);
+      }
+    }
+  }
+
+  return Array.from(found.values());
+}
+
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceLabel(meters) {
+  if (!Number.isFinite(meters)) return '';
+  if (meters >= 1000) return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+  return `${Math.round(meters)} m`;
+}
+
+function extractAddressCoreTokens(addr = '') {
+  const firstPart = String(addr || '').split(',')[0] || '';
+  const cleaned = firstPart
+    .replace(/\b(\d+)\s*\/\s*[0-9a-zA-Z]+\b/g, '$1')
+    .replace(/\b\d+[a-zA-Z]\b/g, (w) => w.replace(/[a-zA-Z]+$/g, ''));
+  return normalizeAddr(cleaned)
+    .split(/\s+/)
+    .filter((t) => t && !ADDR_STOPWORDS.has(t) && (t.length >= 2 || /^\d+$/.test(t)));
+}
+
+function extractAllAddressTokens(addr = '') {
+  const cleaned = String(addr || '').replace(/\b(\d+)\s*\/\s*[0-9a-zA-Z]+\b/g, '$1');
+  return normalizeAddr(cleaned)
+    .split(/\s+/)
+    .filter((t) => t && t.length >= 2 && !ADDR_STOPWORDS.has(t));
+}
+
+function extractVenueNameCoreTokens(name = '') {
+  return normalizeVi(name)
+    .split(/\s+/)
+    .filter((t) => t && t.length >= 2 && !ADDR_STOPWORDS.has(t));
+}
+
+function computeTokenOverlap(tokensA, tokensB) {
+  const setA = new Set(tokensA);
+  const setB = new Set(tokensB);
+  if (!setA.size || !setB.size) return { intersection: 0, jaccard: 0, containment: 0 };
+  let intersection = 0;
+  for (const t of setA) {
+    if (setB.has(t)) intersection++;
+  }
+  const union = setA.size + setB.size - intersection;
+  const minSize = Math.min(setA.size, setB.size);
+  return {
+    intersection,
+    jaccard: union > 0 ? intersection / union : 0,
+    containment: minSize > 0 ? intersection / minSize : 0,
+  };
+}
+
+function areAddressesConflicting(typedAddr, refAddr) {
+  if (!typedAddr || !refAddr) return false;
+  const typedCore = extractAddressCoreTokens(typedAddr);
+  const refCore = extractAddressCoreTokens(refAddr);
+  const typedAll = extractAllAddressTokens(typedAddr);
+  const refAll = extractAllAddressTokens(refAddr);
+
+  const typedStreetWords = typedCore.filter((t) => !/^\d+$/.test(t));
+  const refStreetWords = refCore.filter((t) => !/^\d+$/.test(t));
+
+  if (typedStreetWords.length >= 2 && refStreetWords.length >= 2) {
+    const coreOv = computeTokenOverlap(typedStreetWords, refStreetWords);
+    const allOv = computeTokenOverlap(typedAll, refAll);
+    if (coreOv.containment < 0.5 && coreOv.jaccard < 0.35 && allOv.containment < 0.55) {
+      return true;
+    }
+  } else if (typedAll.length >= 2 && refAll.length >= 2) {
+    const allOv = computeTokenOverlap(typedAll, refAll);
+    if (allOv.containment < 0.45 && allOv.jaccard < 0.3) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseGoogleMapsUrlClient(rawUrl) {
+  let name = '';
+  let address = '';
+  let lat = null;
+  let lng = null;
+  try {
+    const u = new URL(rawUrl);
+    const placeMatch = u.pathname.match(/\/maps\/place\/([^/@?]+)/);
+    if (placeMatch) {
+      const rawPlace = placeMatch[1].replace(/\+/g, ' ');
+      let decoded = rawPlace.trim();
+      try { decoded = decodeURIComponent(rawPlace).trim(); } catch { /* ignore */ }
+      const idx = decoded.indexOf(',');
+      if (idx > 0) {
+        name = decoded.slice(0, idx).trim();
+        address = decoded.slice(idx + 1).trim();
+      } else {
+        name = decoded;
+      }
+    }
+    const pinMatch = rawUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    const atMatch = rawUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    const coordMatch = pinMatch || atMatch;
+    if (coordMatch) {
+      const cLat = parseFloat(coordMatch[1]);
+      const cLng = parseFloat(coordMatch[2]);
+      if (Number.isFinite(cLat) && Number.isFinite(cLng) && Math.abs(cLat) <= 90 && Math.abs(cLng) <= 180) {
+        lat = cLat;
+        lng = cLng;
+      }
+    }
+    const qVal = u.searchParams.get('q') || u.searchParams.get('query') || u.searchParams.get('destination') || '';
+    if (qVal) {
+      const coordQ = qVal.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+      if (coordQ && lat === null) {
+        lat = parseFloat(coordQ[1]);
+        lng = parseFloat(coordQ[2]);
+      } else if (!coordQ && !name) {
+        const idx = qVal.indexOf(',');
+        if (idx > 0) {
+          name = qVal.slice(0, idx).trim();
+          address = qVal.slice(idx + 1).trim();
+        } else {
+          name = qVal.trim();
+        }
+      }
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return { name, address, lat, lng };
+}
+
+function evaluateCreateAddressWarning() {
+  const area = els.cArea.value.trim();
+  const venueName = els.cVenueName.value.trim();
+  const address = els.cVenueAddr.value.trim();
+  const mapsUrl = els.cMapsUrl.value.trim();
+  const lat = els.cLat.value !== '' ? Number(els.cLat.value) : null;
+  const lng = els.cLng.value !== '' ? Number(els.cLng.value) : null;
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+
+  const codes = new Set();
+  const reasons = [];
+  const addWarn = (code, reason) => {
+    codes.add(code);
+    if (reason && !reasons.includes(reason)) reasons.push(reason);
+  };
+
+  let suggestedArea = '';
+  let canRestoreSnapshot = false;
+  let canClearOldMapsUrl = false;
+
+  const areaNorm = normalizeDistrictName(area);
+  const addrDistricts = extractDistrictsFromText(address);
+
+  // 1) Địa chỉ chữ vs Quận/Huyện đã chọn
+  if (areaNorm && addrDistricts.length > 0 && !addrDistricts.some((d) => d.canonical === areaNorm)) {
+    const displayFound = addrDistricts
+      .map((d) => (d.label !== d.canonical ? `${d.canonical} (${d.label})` : d.canonical))
+      .join(', ');
+    addWarn(
+      'district_mismatch',
+      `Địa chỉ sân ghi ${displayFound} nhưng Quận/Huyện đang chọn là ${area}.`
+    );
+    if (addrDistricts.length === 1) suggestedArea = addrDistricts[0].canonical;
+  } else if (areaNorm && venueName) {
+    const nameDistricts = extractDistrictsFromText(venueName);
+    if (nameDistricts.length > 0 && !nameDistricts.some((d) => d.canonical === areaNorm)) {
+      addWarn(
+        'district_mismatch',
+        `Tên sân nhắc tới ${nameDistricts.map((d) => d.canonical).join(', ')} nhưng Quận/Huyện đang chọn là ${area}.`
+      );
+      if (nameDistricts.length === 1 && !suggestedArea) suggestedArea = nameDistricts[0].canonical;
+    }
+  }
+
+  // 2) Tọa độ ngoài TP.HCM
+  if (hasCoords && !inHcmcClient(lat, lng)) {
+    addWarn('coords_outside_hcmc', 'Tọa độ ghim sân nằm ngoài khu vực TP.HCM.');
+  }
+
+  // 3) So sánh với snapshot đã lấy từ link Google Maps / gợi ý (nếu vẫn giữ link đó)
+  const snap = state.resolvedVenueSnapshot;
+  const usingSnapForCurrentUrl = Boolean(snap && mapsUrl && snap.mapsUrl && snap.mapsUrl === mapsUrl);
+  const refInfo = usingSnapForCurrentUrl
+    ? {
+        name: snap.name || '',
+        address: snap.address || '',
+        district: snap.district || '',
+        lat: snap.lat,
+        lng: snap.lng,
+        sourceLabel: snap.source === 'google_link' ? 'link Google Maps' : 'sân đã chọn',
+      }
+    : mapsUrl && isSafeMapsUrl(mapsUrl)
+      ? (() => {
+          const p = parseGoogleMapsUrlClient(mapsUrl);
+          return p.name || p.address || p.lat !== null
+            ? { ...p, district: '', sourceLabel: 'link Google Maps' }
+            : null;
+        })()
+      : null;
+
+  if (refInfo) {
+    const rLat = Number.isFinite(Number(refInfo.lat)) ? Number(refInfo.lat) : null;
+    const rLng = Number.isFinite(Number(refInfo.lng)) ? Number(refInfo.lng) : null;
+    const refDistricts = extractDistrictsFromText(`${refInfo.address || ''} ${refInfo.district || ''}`);
+
+    if (rLat !== null && rLng !== null && !inHcmcClient(rLat, rLng)) {
+      addWarn('maps_coords_outside_hcmc', 'Vị trí trong link Google Maps nằm ngoài khu vực TP.HCM.');
+    }
+
+    if (hasCoords && rLat !== null && rLng !== null) {
+      const dist = haversineMeters(lat, lng, rLat, rLng);
+      if (dist > 300) {
+        addWarn(
+          'maps_coords_mismatch',
+          `Tọa độ trong link Google Maps lệch khoảng ${formatDistanceLabel(dist)} so với tọa độ sân đã chọn.`
+        );
+        canClearOldMapsUrl = true;
+      }
+    }
+
+    if (areaNorm && refDistricts.length > 0 && !refDistricts.some((d) => d.canonical === areaNorm)) {
+      addWarn(
+        'maps_district_mismatch',
+        `Địa điểm từ ${refInfo.sourceLabel} thuộc ${refDistricts.map((d) => d.canonical).join(', ')}, không khớp Quận/Huyện đang chọn (${area}).`
+      );
+      if (!suggestedArea && refDistricts.length === 1) suggestedArea = refDistricts[0].canonical;
+      canClearOldMapsUrl = true;
+    }
+
+    if (addrDistricts.length > 0 && refDistricts.length > 0) {
+      const hasCommon = addrDistricts.some((d) => refDistricts.some((rd) => rd.canonical === d.canonical));
+      if (!hasCommon) {
+        addWarn(
+          'maps_address_mismatch',
+          `Quận/huyện trong địa chỉ chữ (${addrDistricts.map((d) => d.canonical).join(', ')}) không khớp với ${refInfo.sourceLabel} (${refDistricts.map((d) => d.canonical).join(', ')}).`
+        );
+        canClearOldMapsUrl = true;
+        if (usingSnapForCurrentUrl) canRestoreSnapshot = true;
+      }
+    }
+
+    if (refInfo.address && address && areAddressesConflicting(address, refInfo.address)) {
+      addWarn(
+        'maps_address_mismatch',
+        `Địa chỉ nhập tay khác với địa chỉ lấy từ ${refInfo.sourceLabel} ("${refInfo.address}").`
+      );
+      canClearOldMapsUrl = true;
+      if (usingSnapForCurrentUrl) canRestoreSnapshot = true;
+    }
+
+    if (refInfo.name && venueName && !refInfo.address) {
+      const rTokens = extractVenueNameCoreTokens(refInfo.name);
+      const tTokens = extractVenueNameCoreTokens(venueName);
+      const aTokens = extractAllAddressTokens(address);
+      if (rTokens.length >= 2 && tTokens.length >= 2) {
+        const nOv = computeTokenOverlap(rTokens, tTokens);
+        const aOv = computeTokenOverlap(rTokens, aTokens);
+        if (nOv.intersection === 0 && aOv.containment < 0.5) {
+          addWarn(
+            'maps_name_mismatch',
+            `Tên sân "${venueName}" không khớp với địa điểm trong ${refInfo.sourceLabel} ("${refInfo.name}").`
+          );
+          canClearOldMapsUrl = true;
+          if (usingSnapForCurrentUrl) canRestoreSnapshot = true;
+        }
+      }
+    }
+  }
+
+  return {
+    has_warning: reasons.length > 0,
+    codes: Array.from(codes),
+    reasons,
+    suggested_area: suggestedArea,
+    can_restore_snapshot: canRestoreSnapshot,
+    can_clear_old_maps_url: canClearOldMapsUrl,
+  };
+}
+
+function updateVenueMismatchWarning() {
+  const warn = evaluateCreateAddressWarning();
+  state.lastCreateWarning = warn;
+
+  if (!warn.has_warning) {
+    els.venueMismatchWarning.classList.add('hidden');
+    els.venueMismatchWarning.innerHTML = '';
+    return warn;
+  }
+
+  const listHtml = warn.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('');
+  const fixes = [];
+  if (warn.suggested_area && HCMC_DISTRICTS.includes(warn.suggested_area)) {
+    fixes.push(
+      `<button type="button" class="btn-warn-outline" data-warn-fix="set-area" data-area="${escapeHtml(warn.suggested_area)}">Đổi sang ${escapeHtml(warn.suggested_area)}</button>`
+    );
+  }
+  if (warn.can_restore_snapshot && state.resolvedVenueSnapshot) {
+    fixes.push(
+      '<button type="button" class="btn-warn-outline" data-warn-fix="restore-snap">Khôi phục theo link Maps</button>'
+    );
+  }
+  if (warn.can_clear_old_maps_url && els.cMapsUrl.value.trim()) {
+    fixes.push(
+      '<button type="button" class="btn-warn-outline" data-warn-fix="clear-maps-url">Xóa link Maps cũ</button>'
+    );
+  }
+
+  els.venueMismatchWarning.innerHTML = `
+    <div class="warning-box-title">⚠ Cảnh báo địa chỉ chưa khớp</div>
+    <ul class="warning-box-list">${listHtml}</ul>
+    <div class="warning-box-note">Bạn vẫn có thể tạo nhóm, nhưng nhóm sẽ hiện cảnh báo vàng để người xem và người tham gia tự kiểm tra.</div>
+    ${fixes.length ? `<div class="warning-fix-row">${fixes.join('')}</div>` : ''}
+  `;
+  els.venueMismatchWarning.classList.remove('hidden');
+  return warn;
 }
 
 async function loadLocalVenues() {
@@ -505,7 +964,7 @@ function searchLocalVenues(query, sport, mode) {
 function renderVenueSuggestions(menuEl, items, mode) {
   if (!items.length) {
     menuEl.innerHTML =
-      '<div class="autocomplete-empty">Chưa thấy sân khớp trong dữ liệu có sẵn (chỉ tìm dữ liệu đã lưu &amp; bản đồ mở, chưa tìm trực tiếp Google Maps). Hãy tự nhập tên sân + địa chỉ hoặc dán link Google Maps rồi bấm "Lấy từ link".</div>';
+      '<div class="autocomplete-empty">Chưa có gợi ý khớp. Bạn có thể tự nhập tiếp tên sân + địa chỉ hoặc dán link Google Maps.</div>';
     menuEl._items = [];
     menuEl.classList.remove('hidden');
     return;
@@ -603,9 +1062,21 @@ function selectVenueSuggestion(item) {
   }
   els.cVenueSource.value = item.source || 'user';
 
+  state.resolvedVenueSnapshot = {
+    name: els.cVenueName.value.trim(),
+    address: els.cVenueAddr.value.trim(),
+    district: String(item.district || '').trim(),
+    lat: hasCoords ? Number(item.lat) : null,
+    lng: hasCoords ? Number(item.lng) : null,
+    mapsUrl: els.cMapsUrl.value.trim(),
+    source: item.source || 'd1',
+  };
+  state.clientEditedAfterMapsPick = false;
+
   autoPickDistrictFromText(`${item.district || ''} ${item.address || ''}`);
   updateSearchMapsShortcut();
   hideAllVenueSuggestions();
+  updateVenueMismatchWarning();
 
   if (!checkVenueSportWarning()) {
     if (!els.cVenueName.value.trim()) {
@@ -625,33 +1096,25 @@ function selectVenueSuggestion(item) {
 }
 
 async function handleResolveMapsLink() {
-  hideAllVenueSuggestions();
   const rawUrl = els.cMapsUrl.value.trim();
   els.mapsResolveStatus.className = 'field-hint';
   els.mapsResolveStatus.textContent = '';
 
-  if (!rawUrl) {
-    els.mapsResolveStatus.className = 'field-hint warn';
-    els.mapsResolveStatus.textContent = 'Hãy dán link chia sẻ Google Maps vào ô trước khi bấm "Lấy từ link".';
-    els.cMapsUrl.focus();
-    return;
-  }
-
   if (!isSafeMapsResolveUrl(rawUrl)) {
     els.mapsResolveStatus.className = 'field-hint err';
     els.mapsResolveStatus.textContent =
-      '✕ Link phải dạng https:// từ Google Maps (maps.app.goo.gl, goo.gl/maps hoặc google.com/maps).';
+      '✕ Hãy dán link Google Maps dạng https:// (maps.app.goo.gl, goo.gl/maps hoặc google.com/maps).';
     return;
   }
-
-  const prevName = els.cVenueName.value.trim();
-  const prevAddr = els.cVenueAddr.value.trim();
-  const prevSource = els.cVenueSource.value || 'user';
 
   els.btnResolveMaps.disabled = true;
   els.btnResolveMaps.textContent = 'Đang lấy...';
   try {
-    const params = new URLSearchParams({ url: rawUrl, sport: els.cSport.value });
+    const params = new URLSearchParams({
+      url: rawUrl,
+      sport: els.cSport.value,
+      area: els.cArea.value.trim(),
+    });
     const data = await apiRequest(`/api/venues/resolve-link?${params.toString()}`);
 
     if (!data?.ok) {
@@ -660,40 +1123,9 @@ async function handleResolveMapsLink() {
       return;
     }
 
-    const gotName = Boolean(data.name && String(data.name).trim());
-    const gotAddr = Boolean(data.address && String(data.address).trim());
-    const cleanName = gotName ? String(data.name).trim().slice(0, 120) : '';
-    const cleanAddr = gotAddr ? String(data.address).trim().slice(0, 175) : '';
-
-    let clearedOldAddr = false;
-    let clearedOldName = false;
-
-    if (gotName) {
-      els.cVenueName.value = cleanName;
-    }
-
-    if (gotAddr) {
-      els.cVenueAddr.value = cleanAddr;
-    } else if (gotName && prevAddr && normalizeVi(cleanName) !== normalizeVi(prevName)) {
-      // Không để địa chỉ cũ không liên quan dính vào tên sân mới từ link Google Maps
-      els.cVenueAddr.value = '';
-      clearedOldAddr = true;
-    }
-
-    if (gotAddr && !gotName && prevName && prevSource !== 'user' && normalizeVi(cleanAddr) !== normalizeVi(prevAddr)) {
-      els.cVenueName.value = '';
-      clearedOldName = true;
-    }
-
-    const hasCoords =
-      data.lat !== null &&
-      data.lat !== undefined &&
-      data.lng !== null &&
-      data.lng !== undefined &&
-      Number.isFinite(Number(data.lat)) &&
-      Number.isFinite(Number(data.lng));
-
-    if (hasCoords) {
+    if (data.name) els.cVenueName.value = data.name;
+    if (data.address) els.cVenueAddr.value = data.address;
+    if (data.lat !== null && data.lng !== null && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
       els.cLat.value = String(data.lat);
       els.cLng.value = String(data.lng);
     } else {
@@ -702,55 +1134,51 @@ async function handleResolveMapsLink() {
     }
     els.cVenueSource.value = data.source === 'd1' ? 'd1' : 'google_link';
 
-    autoPickDistrictFromText(`${cleanName} ${cleanAddr}`);
+    const resolvedLat =
+      data.lat !== null && data.lng !== null && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))
+        ? Number(data.lat)
+        : null;
+    const resolvedLng = resolvedLat !== null ? Number(data.lng) : null;
+    state.resolvedVenueSnapshot = {
+      name: String(data.name || '').trim(),
+      address: String(data.address || '').trim(),
+      district: Array.isArray(data.detectedDistricts) && data.detectedDistricts.length === 1
+        ? data.detectedDistricts[0]
+        : '',
+      lat: resolvedLat,
+      lng: resolvedLng,
+      mapsUrl: rawUrl,
+      source: 'google_link',
+    };
+    state.clientEditedAfterMapsPick = false;
+
+    autoPickDistrictFromText(`${data.name || ''} ${data.address || ''}`);
     updateSearchMapsShortcut();
     hideAllVenueSuggestions();
+    const addrWarn = updateVenueMismatchWarning();
 
-    const warnings = [];
     if (data.sportMismatch) {
-      warnings.push(`Địa điểm giống môn "${data.detectedSportLabel}", khác với môn đang chọn.`);
-    }
-    if (gotName && !gotAddr) {
-      warnings.push(
-        clearedOldAddr
-          ? 'Đã lấy tên sân từ link nhưng chưa lấy được địa chỉ tự động. Đã xóa địa chỉ cũ để tránh ghép nhầm — hãy nhập đúng địa chỉ của sân này.'
-          : 'Đã lấy tên sân từ link nhưng chưa lấy được địa chỉ tự động — hãy nhập thêm địa chỉ của sân này.'
-      );
-    } else if (!gotName && gotAddr) {
-      warnings.push(
-        clearedOldName
-          ? 'Đã lấy địa chỉ từ link (link không chứa tên sân). Đã xóa tên sân cũ — hãy nhập tên sân cho khớp.'
-          : 'Đã lấy địa chỉ từ link (link không chứa tên sân) — kiểm tra lại tên sân cho khớp nhé.'
-      );
-    }
-
-    if (warnings.length > 0) {
       els.mapsResolveStatus.className = 'field-hint warn';
-      els.mapsResolveStatus.textContent = `⚠ ${warnings.join(' ')}`;
+      els.mapsResolveStatus.textContent =
+        `Lưu ý: Địa điểm giống môn "${data.detectedSportLabel}", khác với môn đang chọn.`;
+      checkVenueSportWarning();
+    } else if (addrWarn.has_warning) {
+      els.mapsResolveStatus.className = 'field-hint warn';
+      els.mapsResolveStatus.textContent =
+        '⚠ Đã lấy thông tin từ link, nhưng địa chỉ/quận chưa khớp với lựa chọn hiện tại.';
+      els.venueGeoStatus.className = 'field-hint warn';
+      els.venueGeoStatus.textContent =
+        data.addressMissing
+          ? 'Link chưa kèm địa chỉ chi tiết — hãy tự nhập Địa chỉ sân và kiểm tra cảnh báo vàng bên dưới.'
+          : 'Hãy kiểm tra cảnh báo vàng bên dưới hoặc đổi lại Quận/Huyện.';
     } else {
       els.mapsResolveStatus.className = 'field-hint ok';
-      els.mapsResolveStatus.textContent = '✓ Đã lấy đầy đủ tên sân và địa chỉ từ link Google Maps.';
-    }
-
-    if (!checkVenueSportWarning()) {
-      if (hasCoords) {
-        const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${Number(data.lat)},${Number(data.lng)}`;
-        els.venueGeoStatus.className = gotAddr ? 'field-hint ok' : 'field-hint warn';
-        els.venueGeoStatus.innerHTML =
-          `${gotAddr ? '✓ Đã gắn tọa độ từ Google Maps' : 'Đã gắn tọa độ từ link (cần bổ sung địa chỉ)'} · ` +
-          `<a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a>`;
-      } else {
-        els.venueGeoStatus.className = gotAddr ? 'field-hint ok' : 'field-hint warn';
-        els.venueGeoStatus.textContent = gotAddr
-          ? '✓ Đã điền tên sân và địa chỉ từ link Google Maps.'
-          : 'Link chưa trả về địa chỉ và tọa độ — bạn nhập tay địa chỉ sân nhé.';
-      }
-    }
-
-    if (gotName && !gotAddr && !data.sportMismatch) {
-      els.cVenueAddr.focus();
-    } else if (!gotName && gotAddr) {
-      els.cVenueName.focus();
+      els.mapsResolveStatus.textContent = '✓ Đã lấy thông tin sân từ link Google Maps.';
+      els.venueGeoStatus.className = 'field-hint ok';
+      els.venueGeoStatus.textContent =
+        data.lat !== null && data.lng !== null
+          ? '✓ Đã gắn tọa độ từ Google Maps.'
+          : '✓ Đã điền tên/địa chỉ từ link Google Maps.';
     }
   } catch (err) {
     els.mapsResolveStatus.className = 'field-hint err';
@@ -801,12 +1229,22 @@ function saveMemberToken(matchId, token) {
   writeMapStorage(MEMBER_TOKENS_KEY, map);
 }
 
+// Hook tạm để gắn Auth JWT/session sau này (hiện để trống để test với Worker REQUIRE_AUTH != "true")
+function getAuthAccessToken() {
+  // TODO: Trả về access token thật từ hệ thống đăng nhập khi bật REQUIRE_AUTH trên Worker.
+  return '';
+}
+
 function getAuthHeaders(matchId) {
   const headers = {};
-  const hostToken = getHostToken(matchId);
-  const memberToken = getMemberToken(matchId);
-  if (hostToken) headers['X-Host-Token'] = hostToken;
-  if (memberToken) headers['X-Member-Token'] = memberToken;
+  const accessToken = getAuthAccessToken();
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (matchId !== undefined && matchId !== null) {
+    const hostToken = getHostToken(matchId);
+    const memberToken = getMemberToken(matchId);
+    if (hostToken) headers['X-Host-Token'] = hostToken;
+    if (memberToken) headers['X-Member-Token'] = memberToken;
+  }
   return headers;
 }
 
@@ -875,10 +1313,47 @@ function closeAllContactMenus() {
 }
 
 function updateBodyScroll() {
-  const anyOpen = [els.createModal, els.detailModal].some(
-    (m) => !m.classList.contains('hidden')
+  const anyOpen = [els.createModal, els.detailModal, els.confirmModal].some(
+    (m) => m && !m.classList.contains('hidden')
   );
   document.body.classList.toggle('modal-open', anyOpen);
+}
+
+function resolveConfirmModal(accepted) {
+  if (!els.confirmModal.classList.contains('hidden')) {
+    els.confirmModal.classList.add('hidden');
+    updateBodyScroll();
+  }
+  const resolver = state.confirmResolver;
+  state.confirmResolver = null;
+  if (typeof resolver === 'function') resolver(Boolean(accepted));
+}
+
+function openWarningConfirmModal({
+  title = '⚠ Cảnh báo địa chỉ không khớp',
+  lead = '',
+  reasons = [],
+  note = '',
+  cancelText = 'Quay lại kiểm tra',
+  proceedText = 'Vẫn tiếp tục',
+} = {}) {
+  if (state.confirmResolver) {
+    state.confirmResolver(false);
+    state.confirmResolver = null;
+  }
+  els.confirmModalTitle.textContent = title;
+  els.confirmModalLead.textContent = lead;
+  const list = Array.isArray(reasons) && reasons.length
+    ? reasons
+    : ['Địa chỉ nhóm có dấu hiệu chưa khớp.'];
+  els.confirmWarningList.innerHTML = list.map((r) => `<li>${escapeHtml(r)}</li>`).join('');
+  els.confirmModalNote.textContent = note;
+  els.btnConfirmCancel.textContent = cancelText;
+  els.btnConfirmProceed.textContent = proceedText;
+  openModal(els.confirmModal);
+  return new Promise((resolve) => {
+    state.confirmResolver = resolve;
+  });
 }
 
 function openModal(modal) {
@@ -894,6 +1369,10 @@ function stopChatPolling() {
 }
 
 function closeModal(modal) {
+  if (modal === els.confirmModal) {
+    resolveConfirmModal(false);
+    return;
+  }
   modal.classList.add('hidden');
   updateBodyScroll();
   if (modal === els.createModal) {
@@ -917,6 +1396,10 @@ function closeModal(modal) {
 
 async function apiRequest(path, options = {}) {
   const headers = { ...(options.headers || {}) };
+  const accessToken = getAuthAccessToken();
+  if (accessToken && !headers.Authorization) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
   if (options.body && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
@@ -940,6 +1423,8 @@ async function apiRequest(path, options = {}) {
     }
     const err = new Error(data?.error || `Lỗi kết nối (${res.status})`);
     err.status = res.status;
+    err.code = data?.code || '';
+    err.data = data;
     throw err;
   }
   return data;
@@ -1013,12 +1498,15 @@ function renderMatches() {
       const isHost = Boolean(getHostToken(m.id));
       const mapsHref = getGoogleMapsDirectionsUrl(m);
       const v = splitVenueDisplay(m);
+      const addrWarn = m.address_warning;
+      const hasAddrWarn = Boolean(addrWarn?.has_warning);
       return `
-        <article class="match-card">
+        <article class="match-card${hasAddrWarn ? ' has-warning' : ''}">
           <div class="card-top">
             <div>
               <span class="badge badge-sport">${escapeHtml(sportLabel(m.sport))}</span>
               <span class="badge badge-skill">${escapeHtml(skillLabel(m.skill_level))}</span>
+              ${hasAddrWarn ? '<span class="badge badge-warn">⚠ Địa chỉ không khớp</span>' : ''}
             </div>
             <span class="badge badge-${escapeHtml(m.status)}">${escapeHtml(statusLabel(m.status))}</span>
           </div>
@@ -1034,6 +1522,8 @@ function renderMatches() {
             </div>
             <div><strong>Phí:</strong> ${escapeHtml(formatMoney(m.fee))}</div>
           </div>
+
+          ${hasAddrWarn ? `<div class="card-warning-strip"><strong>⚠ Cảnh báo địa chỉ:</strong> ${escapeHtml(addrWarn.summary || 'Địa chỉ sân có dấu hiệu không khớp, hãy kiểm tra kỹ.')}</div>` : ''}
 
           <div class="slot-bar-wrap">
             <div class="slot-bar"><div class="slot-fill" style="width:${pct}%"></div></div>
@@ -1112,6 +1602,7 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
           ${p.is_host ? '<span class="badge badge-host">Trưởng nhóm</span>' : ''}
           ${p.is_self ? '<span class="badge badge-sport">Bạn</span>' : ''}
           <span class="badge badge-skill">${escapeHtml(skillLabel(p.skill_level))}</span>
+          ${(isViewerHost || p.is_self) && p.ack_address_warning ? '<span class="badge badge-ack">Đã xác nhận cảnh báo</span>' : ''}
         </div>
         ${p.note ? `<div class="participant-note">${escapeHtml(p.note)}</div>` : ''}
       </div>
@@ -1125,7 +1616,7 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
 
 function buildDraftOptions(match, count) {
   const opts = [];
-  if (['badminton', 'pickleball', 'tennis'].includes(match.sport)) {
+  if (match.sport === 'badminton') {
     opts.push('<option value="pairs">Cặp đôi</option>');
   }
   if (count >= 4) {
@@ -1147,6 +1638,24 @@ function renderDetailModal(detail) {
   const canJoin = match.status === 'open' && match.slots_left > 0 && !isParticipant;
   const mapsHref = getGoogleMapsDirectionsUrl(match);
   const v = splitVenueDisplay(match);
+  const addrWarn = match.address_warning;
+  const hasAddrWarn = Boolean(addrWarn?.has_warning);
+  const detailWarningHtml = hasAddrWarn
+    ? `
+      <div class="warning-box warning-box-detail" role="alert">
+        <div class="warning-box-title">⚠ Cảnh báo vàng: Địa chỉ nhóm không khớp</div>
+        <ul class="warning-box-list">
+          ${(addrWarn.reasons || []).map((r) => `<li>${escapeHtml(r)}</li>`).join('')}
+        </ul>
+        <div class="warning-box-note">
+          Người xem và người tham gia vui lòng tự kiểm tra kỹ
+          <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="mini-link" style="color:var(--warn-strong); text-decoration:underline;">Google Maps ↗</a>
+          hoặc liên hệ trưởng nhóm trước khi di chuyển.
+          ${match.creator_ack_warning ? ' (Người tạo đã xem cảnh báo khi đăng nhóm.)' : ''}
+        </div>
+      </div>
+    `
+    : '';
 
   els.detailModalTitle.textContent = match.title;
 
@@ -1186,9 +1695,25 @@ function renderDetailModal(detail) {
                 <input type="text" id="jNote" maxlength="300" placeholder="VD: Có sẵn cầu, về sớm 20h..." />
               </label>
             </div>
+            ${
+              hasAddrWarn
+                ? `
+                  <div class="join-warning-confirm" id="joinWarningConfirmBox">
+                    <div><strong>⚠ Xác nhận trước khi tham gia:</strong> Nhóm này đang có cảnh báo địa chỉ chưa khớp.</div>
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="jConfirmAddrWarning" />
+                      <span>Tôi đã đọc cảnh báo địa chỉ không khớp và xác nhận vẫn muốn tham gia nhóm này.</span>
+                    </label>
+                    <div>
+                      <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="mini-link">Kiểm tra trên Google Maps ↗</a>
+                    </div>
+                  </div>
+                `
+                : ''
+            }
             <div id="joinError" class="form-error hidden"></div>
             <div>
-              <button type="submit" class="btn btn-primary" id="btnSubmitJoin">Xác nhận tham gia</button>
+              <button type="submit" class="btn ${hasAddrWarn ? 'btn-warn' : 'btn-primary'}" id="btnSubmitJoin">Xác nhận tham gia</button>
             </div>
           </form>
         </div>
@@ -1283,6 +1808,8 @@ function renderDetailModal(detail) {
       </div>
       <span class="badge badge-${escapeHtml(match.status)}">${escapeHtml(statusLabel(match.status))}</span>
     </div>
+
+    ${detailWarningHtml}
 
     <div class="detail-info-grid">
       <div><strong>Thời gian:</strong> ${escapeHtml(formatDateTime(match.start_time))}</div>
@@ -1608,6 +2135,8 @@ async function handleCreateSubmit(event) {
     host_contact: hostPhone,
     host_skill_level: els.cHostSkill.value,
     host_note: els.cHostNote.value.trim(),
+    client_edited_after_maps_pick: Boolean(state.clientEditedAfterMapsPick && mapsUrl),
+    confirm_address_warning: false,
   };
 
   if (!payload.title || !payload.area || !payload.start_time || !payload.host_name) {
@@ -1637,7 +2166,58 @@ async function handleCreateSubmit(event) {
     return;
   }
 
+  // Nếu người tạo dán link Google Maps nhưng chưa bấm "Lấy từ link", kiểm tra nhanh trước khi tạo (không ghi đè ô nhập)
   els.btnSubmitCreate.disabled = true;
+  if (
+    mapsUrl &&
+    isSafeMapsResolveUrl(mapsUrl) &&
+    (!state.resolvedVenueSnapshot || state.resolvedVenueSnapshot.mapsUrl !== mapsUrl)
+  ) {
+    els.btnSubmitCreate.textContent = 'Đang kiểm tra địa chỉ...';
+    try {
+      const params = new URLSearchParams({
+        url: mapsUrl,
+        sport: payload.sport,
+        area: payload.area,
+      });
+      const checkRes = await apiRequest(`/api/venues/resolve-link?${params.toString()}`);
+      if (checkRes?.ok) {
+        const cLat = checkRes.lat !== null && Number.isFinite(Number(checkRes.lat)) ? Number(checkRes.lat) : null;
+        const cLng = cLat !== null && Number.isFinite(Number(checkRes.lng)) ? Number(checkRes.lng) : null;
+        state.resolvedVenueSnapshot = {
+          name: String(checkRes.name || '').trim(),
+          address: String(checkRes.address || '').trim(),
+          district: Array.isArray(checkRes.detectedDistricts) && checkRes.detectedDistricts.length === 1
+            ? checkRes.detectedDistricts[0]
+            : '',
+          lat: cLat,
+          lng: cLng,
+          mapsUrl,
+          source: 'google_link',
+        };
+      }
+    } catch {
+      // Nếu lỗi mạng khi giải mã trước thì vẫn tiếp tục gửi để Worker tự kiểm tra
+    }
+  }
+
+  const warning = updateVenueMismatchWarning();
+  if (warning.has_warning) {
+    els.btnSubmitCreate.disabled = false;
+    els.btnSubmitCreate.textContent = 'Tạo nhóm';
+    const proceed = await openWarningConfirmModal({
+      title: '⚠ Cảnh báo địa chỉ không khớp',
+      lead: 'Hệ thống phát hiện thông tin địa điểm bạn nhập chưa khớp. Bạn vẫn có thể tạo nhóm này ngay bây giờ.',
+      reasons: warning.reasons,
+      note: 'Nếu tiếp tục, nhóm sẽ hiển thị cảnh báo vàng để người xem và người tham gia tự kiểm tra và xác nhận.',
+      cancelText: 'Quay lại sửa',
+      proceedText: 'Vẫn tạo nhóm',
+    });
+    if (!proceed) return;
+    payload.confirm_address_warning = true;
+    els.btnSubmitCreate.disabled = true;
+  }
+
   els.btnSubmitCreate.textContent = 'Đang tạo...';
   try {
     const res = await apiRequest('/matches', {
@@ -1654,7 +2234,11 @@ async function handleCreateSubmit(event) {
     els.cHostPhoneHint.className = 'field-hint';
     closeModal(els.createModal);
 
-    showToast('Đã tạo nhóm thành công!');
+    showToast(
+      res.address_warning?.has_warning
+        ? 'Đã tạo nhóm (kèm cảnh báo vàng vì địa chỉ chưa khớp).'
+        : 'Đã tạo nhóm thành công!'
+    );
     await loadMatches({ silent: true });
     await openMatchDetail(res.id);
   } catch (err) {
@@ -1673,11 +2257,16 @@ async function handleJoinSubmit(event, matchId) {
   errEl.classList.add('hidden');
 
   const phone = normalizeVnPhone(document.getElementById('jContact').value);
+  const confirmBox = document.getElementById('jConfirmAddrWarning');
+  const matchWarn = state.currentDetail?.match?.address_warning;
+  const hasWarn = Boolean(matchWarn?.has_warning);
+
   const payload = {
     name: document.getElementById('jName').value.trim(),
     contact: phone,
     skill_level: document.getElementById('jSkill').value,
     note: document.getElementById('jNote').value.trim(),
+    confirm_address_warning: hasWarn ? Boolean(confirmBox?.checked) : false,
   };
 
   if (!payload.name) {
@@ -1691,9 +2280,21 @@ async function handleJoinSubmit(event, matchId) {
     return;
   }
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Đang gửi...';
-  try {
+  if (hasWarn && !payload.confirm_address_warning) {
+    const confirmed = await openWarningConfirmModal({
+      title: '⚠ Xác nhận tham gia nhóm',
+      lead: 'Địa chỉ của nhóm này đang bị cảnh báo vàng vì chưa khớp. Bạn có xác nhận vẫn muốn tham gia không?',
+      reasons: matchWarn.reasons || ['Địa chỉ sân có dấu hiệu không khớp.'],
+      note: 'Hãy kiểm tra lại link Google Maps hoặc liên hệ trưởng nhóm trước khi tới sân.',
+      cancelText: 'Quay lại kiểm tra',
+      proceedText: 'Xác nhận vẫn tham gia',
+    });
+    if (!confirmed) return;
+    if (confirmBox) confirmBox.checked = true;
+    payload.confirm_address_warning = true;
+  }
+
+  const sendJoin = async () => {
     const res = await apiRequest(`/matches/${matchId}/join`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -1704,7 +2305,41 @@ async function handleJoinSubmit(event, matchId) {
     showToast('Đã tham gia nhóm thành công!');
     await openMatchDetail(matchId);
     await loadMatches({ silent: true });
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Đang gửi...';
+  try {
+    await sendJoin();
   } catch (err) {
+    if (err.status === 409 && err.code === 'ADDRESS_WARNING_CONFIRM_REQUIRED') {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Xác nhận tham gia';
+      const serverWarn = err.data?.address_warning;
+      const confirmed = await openWarningConfirmModal({
+        title: '⚠ Xác nhận tham gia nhóm',
+        lead: 'Địa chỉ của nhóm này đang có cảnh báo không khớp. Bạn có xác nhận vẫn muốn tham gia không?',
+        reasons: serverWarn?.reasons || ['Địa chỉ sân chưa khớp.'],
+        note: 'Hãy kiểm tra lại link Google Maps hoặc liên hệ trưởng nhóm trước khi tới sân.',
+        cancelText: 'Quay lại kiểm tra',
+        proceedText: 'Xác nhận vẫn tham gia',
+      });
+      if (!confirmed) return;
+      payload.confirm_address_warning = true;
+      if (confirmBox) confirmBox.checked = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang gửi...';
+      try {
+        await sendJoin();
+        return;
+      } catch (retryErr) {
+        errEl.textContent = retryErr.message;
+        errEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Xác nhận tham gia';
+        return;
+      }
+    }
     errEl.textContent = err.message;
     errEl.classList.remove('hidden');
     submitBtn.disabled = false;
@@ -1727,12 +2362,16 @@ els.btnOpenCreate.addEventListener('click', () => {
   els.createError.classList.add('hidden');
   if (!els.cStartTime.value) els.cStartTime.value = getDefaultDateTimeLocal();
   updateSearchMapsShortcut();
+  updateVenueMismatchWarning();
   loadLocalVenues();
   openModal(els.createModal);
 });
 els.btnCloseCreate.addEventListener('click', () => closeModal(els.createModal));
 els.btnCancelCreate.addEventListener('click', () => closeModal(els.createModal));
 els.btnCloseDetail.addEventListener('click', () => closeModal(els.detailModal));
+els.btnCloseConfirm.addEventListener('click', () => resolveConfirmModal(false));
+els.btnConfirmCancel.addEventListener('click', () => resolveConfirmModal(false));
+els.btnConfirmProceed.addEventListener('click', () => resolveConfirmModal(true));
 
 document.querySelectorAll('.modal-backdrop').forEach((bd) => {
   bd.addEventListener('click', () => {
@@ -1764,6 +2403,10 @@ document.addEventListener('keydown', (e) => {
     hideAllVenueSuggestions();
     return;
   }
+  if (!els.confirmModal.classList.contains('hidden')) {
+    resolveConfirmModal(false);
+    return;
+  }
   [els.detailModal, els.createModal].forEach((m) => {
     if (!m.classList.contains('hidden')) closeModal(m);
   });
@@ -1775,34 +2418,70 @@ els.cHostContact.addEventListener('input', () => {
 
 els.cSport.addEventListener('change', () => {
   hideAllVenueSuggestions();
-  if (els.mapsResolveStatus.textContent.includes('khác với môn đang chọn')) {
-    els.mapsResolveStatus.className = 'field-hint';
-    els.mapsResolveStatus.textContent = '';
-  }
   if (!checkVenueSportWarning()) {
     if (!els.cLat.value && !els.cLng.value) {
       clearVenueCoords();
-    } else if (els.venueGeoStatus.classList.contains('warn')) {
-      els.venueGeoStatus.className = 'field-hint ok';
-      els.venueGeoStatus.textContent = '✓ Tên sân khớp với môn đang chọn.';
     }
   }
 });
 
+els.cArea.addEventListener('change', () => {
+  updateSearchMapsShortcut();
+  updateVenueMismatchWarning();
+});
+
 els.cMapsUrl.addEventListener('input', () => {
-  els.mapsResolveStatus.className = 'field-hint';
-  els.mapsResolveStatus.textContent = '';
-  if (els.cVenueSource.value === 'google_link') {
-    clearVenueCoords({ resetHint: false });
+  const curUrl = els.cMapsUrl.value.trim();
+  if (!curUrl || (state.resolvedVenueSnapshot && state.resolvedVenueSnapshot.mapsUrl !== curUrl)) {
+    state.resolvedVenueSnapshot = null;
+    state.clientEditedAfterMapsPick = false;
+  }
+  updateVenueMismatchWarning();
+});
+
+els.venueMismatchWarning.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-warn-fix]');
+  if (!btn) return;
+  const fix = btn.dataset.warnFix;
+  if (fix === 'set-area' && btn.dataset.area) {
+    els.cArea.value = btn.dataset.area;
+    updateSearchMapsShortcut();
+    updateVenueMismatchWarning();
+    showToast(`Đã đổi khu vực sang ${btn.dataset.area}.`);
+  } else if (fix === 'restore-snap' && state.resolvedVenueSnapshot) {
+    const snap = state.resolvedVenueSnapshot;
+    if (snap.name) els.cVenueName.value = snap.name;
+    if (snap.address) els.cVenueAddr.value = snap.address;
+    if (Number.isFinite(snap.lat) && Number.isFinite(snap.lng)) {
+      els.cLat.value = String(snap.lat);
+      els.cLng.value = String(snap.lng);
+    }
+    els.cVenueSource.value = snap.source || 'google_link';
+    state.clientEditedAfterMapsPick = false;
+    updateSearchMapsShortcut();
+    checkVenueSportWarning();
+    updateVenueMismatchWarning();
+    showToast('Đã khôi phục thông tin theo link Google Maps.');
+  } else if (fix === 'clear-maps-url') {
+    els.cMapsUrl.value = '';
+    els.mapsResolveStatus.className = 'field-hint';
+    els.mapsResolveStatus.textContent = '';
+    state.resolvedVenueSnapshot = null;
+    state.clientEditedAfterMapsPick = false;
+    updateVenueMismatchWarning();
+    showToast('Đã xóa link Google Maps cũ.');
   }
 });
 
-els.cArea.addEventListener('change', updateSearchMapsShortcut);
-
 els.cVenueName.addEventListener('input', () => {
+  const curUrl = els.cMapsUrl.value.trim();
+  if (curUrl && state.resolvedVenueSnapshot && state.resolvedVenueSnapshot.mapsUrl === curUrl) {
+    state.clientEditedAfterMapsPick = true;
+  }
   clearVenueCoords();
   checkVenueSportWarning();
   updateSearchMapsShortcut();
+  updateVenueMismatchWarning();
   const q = els.cVenueName.value.trim();
   clearTimeout(state.venueTimer);
   if (q.length < 2) {
@@ -1813,8 +2492,13 @@ els.cVenueName.addEventListener('input', () => {
 });
 
 els.cVenueAddr.addEventListener('input', () => {
+  const curUrl = els.cMapsUrl.value.trim();
+  if (curUrl && state.resolvedVenueSnapshot && state.resolvedVenueSnapshot.mapsUrl === curUrl) {
+    state.clientEditedAfterMapsPick = true;
+  }
   clearVenueCoords();
   updateSearchMapsShortcut();
+  updateVenueMismatchWarning();
   const q = els.cVenueAddr.value.trim();
   clearTimeout(state.addrTimer);
   if (q.length < 2) {

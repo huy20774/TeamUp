@@ -10,8 +10,11 @@
   --border: #E2E6F0;
   --ok-bg: #E7F7EE;
   --ok-text: #137A44;
-  --warn-bg: #FFF3E0;
-  --warn-text: #B45309;
+  --warn-bg: #FFF8E1;
+  --warn-bg-strong: #FEF0C7;
+  --warn-border: #F2C94C;
+  --warn-text: #8A5300;
+  --warn-strong: #B45309;
   --err-bg: #FDECEF;
   --err-text: #B4233C;
   --radius: 14px;
@@ -1070,4 +1073,164 @@ body.modal-open {
   .host-actions-row .btn-danger {
     margin-left: 0;
   }
+}
+
+/* Cảnh báo vàng địa chỉ không khớp */
+.badge-warn {
+  background: var(--warn-bg-strong);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+}
+
+.match-card.has-warning {
+  border-color: var(--warn-border);
+  box-shadow: 0 8px 24px rgba(242, 201, 76, 0.16);
+}
+
+.card-warning-strip {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid #E5A000;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.card-warning-strip strong {
+  color: var(--warn-strong);
+}
+
+.warning-box {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid #E5A000;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.warning-box-detail {
+  margin: 10px 0 12px;
+}
+
+.warning-box-title {
+  font-weight: 700;
+  color: var(--warn-strong);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warning-box-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+}
+
+.warning-box-note {
+  margin-top: 7px;
+  font-size: 0.8rem;
+  color: var(--warn-text);
+}
+
+.warning-fix-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.btn-warn-outline {
+  background: #fff;
+  color: var(--warn-strong);
+  border: 1px solid #E5B93A;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-warn-outline:hover {
+  background: var(--warn-bg-strong);
+}
+
+.btn-warn {
+  background: #D97706;
+  color: #fff;
+  border-color: #B45309;
+}
+
+.btn-warn:hover:not(:disabled) {
+  background: #B45309;
+}
+
+.join-warning-confirm {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid #E5A000;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--warn-text);
+  font-size: 0.86rem;
+  display: grid;
+  gap: 7px;
+}
+
+.join-warning-confirm .checkbox-label {
+  align-items: flex-start;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--warn-text);
+}
+
+.join-warning-confirm input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: #D97706;
+  flex-shrink: 0;
+}
+
+.join-warning-confirm .mini-link {
+  color: var(--warn-strong);
+  font-weight: 700;
+}
+
+.modal-confirm {
+  z-index: 80;
+}
+
+.confirm-dialog {
+  width: min(500px, 100%);
+  border: 1px solid var(--warn-border);
+}
+
+.confirm-modal-header {
+  background: var(--warn-bg);
+  border-bottom-color: var(--warn-border);
+}
+
+.confirm-modal-header h2 {
+  color: var(--warn-strong);
+}
+
+.confirm-lead {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.badge-ack {
+  background: var(--warn-bg);
+  color: var(--warn-strong);
+  border: 1px solid var(--warn-border);
+  font-size: 0.7rem;
+  padding: 2px 7px;
 }

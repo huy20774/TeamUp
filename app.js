@@ -3230,3 +3230,5 @@ function resetDemoData() {
 
 // Start app when DOM is ready
 document.addEventListener('DOMContentLoaded', initApp);
+const tabParam = new URLSearchParams(window.location.search).get('tab');
+if (tabParam && typeof switchTab === 'function') switchTab(tabParam);

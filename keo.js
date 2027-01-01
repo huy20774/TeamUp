@@ -27,11 +27,16 @@ const HCMC_DISTRICTS = [
   'Nhà Bè',
 ];
 
-const SPORT_LABELS = {
-  football: 'Bóng đá',
-  badminton: 'Cầu lông',
-  swimming: 'Bơi lội',
-};
+const SPORTS = [
+  { value: 'football', label: 'Bóng đá' },
+  { value: 'basketball', label: 'Bóng rổ' },
+  { value: 'badminton', label: 'Cầu lông' },
+  { value: 'pickleball', label: 'Pickleball' },
+  { value: 'tennis', label: 'Tennis (Quần vợt)' },
+  { value: 'swimming', label: 'Bơi lội' },
+];
+
+const SPORT_LABELS = Object.fromEntries(SPORTS.map((s) => [s.value, s.label]));
 
 const SKILL_LABELS = {
   all: 'Mọi trình độ',
@@ -56,30 +61,67 @@ const STATUS_LABELS = {
 const VN_PHONE_REGEX = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
 
 // Quy tắc nhận diện môn khớp với Worker
+const MULTI_SPORT_KEYS = [
+  'da nang',
+  'to hop',
+  'phuc hop',
+  'trung tam the thao',
+  'trung tam tdtt',
+  'nha thi dau',
+  'clb the thao',
+  'the duc the thao',
+  'tdtt',
+  'sport complex',
+  'sports complex',
+];
+
+// Quy tắc nhận diện môn (khớp chuẩn 6 môn)
 const SPORT_RULES = {
-  badminton: {
-    label: 'Cầu lông',
-    keywords: ['cau long', 'badminton', 'smash'],
-  },
   football: {
     label: 'Bóng đá',
-    keywords: ['bong da', 'football', 'soccer', 'futsal', 'san co', 'san 5', 'san 7', 'san 11'],
+    test: (norm) =>
+      /\b(?:bong da|football|soccer|futsal|san co|san 5|san 7|san 11)\b/.test(norm) ||
+      /\bsan bong\b(?!\s*(?:ro|chuyen|ban|chay|nem|bau duc|pickleball|pickle|tennis|quan vot))/.test(norm),
+  },
+  basketball: {
+    label: 'Bóng rổ',
+    test: (norm) => /\b(?:bong ro|basketball)\b/.test(norm),
+  },
+  badminton: {
+    label: 'Cầu lông',
+    test: (norm) => /\b(?:cau long|badminton|smash)\b/.test(norm),
+  },
+  pickleball: {
+    label: 'Pickleball',
+    test: (norm) => /\b(?:pickleball|pickle ball)\b/.test(norm),
+  },
+  tennis: {
+    label: 'Tennis (Quần vợt)',
+    test: (norm) => {
+      const cleaned = norm.replace(/\btable tennis\b/g, ' ');
+      return /\b(?:tennis|quan vot)\b/.test(cleaned);
+    },
   },
   swimming: {
     label: 'Bơi lội',
-    keywords: ['ho boi', 'be boi', 'boi loi', 'swimming', 'pool', 'aquatic'],
+    test: (norm) => {
+      if (/\b(?:billiards|bida|bi a)\b/.test(norm) && !/\b(?:ho boi|be boi|boi loi|swimming|aquatic)\b/.test(norm)) {
+        return false;
+      }
+      return /\b(?:ho boi|be boi|boi loi|swimming|pool|aquatic)\b/.test(norm);
+    },
   },
 };
 
 const OTHER_SPORT_KEYWORDS = [
   'bong chuyen',
   'volleyball',
-  'tennis',
-  'pickleball',
-  'bong ro',
-  'basketball',
+  'bong ban',
+  'table tennis',
   'billiards',
   'bida',
+  'cau may',
+  'golf',
 ];
 
 const VENUE_SOURCE_LABELS = {
@@ -145,6 +187,7 @@ const els = {
   mapsResolveStatus: document.getElementById('mapsResolveStatus'),
   venueGeoStatus: document.getElementById('venueGeoStatus'),
   venueMismatchWarning: document.getElementById('venueMismatchWarning'),
+  venueSportWarning: document.getElementById('venueSportWarning'),
   cLat: document.getElementById('cLat'),
   cLng: document.getElementById('cLng'),
   cVenueSource: document.getElementById('cVenueSource'),
@@ -311,14 +354,22 @@ function hasKeyword(normText, kw) {
   return new RegExp(`(?:^|\\s)${kw}(?:\\s|$)`).test(normText);
 }
 
-function detectSportFromName(text = '') {
+function detectSportsFromName(text = '') {
   const norm = normalizeVi(text);
-  if (!norm) return null;
-  if (OTHER_SPORT_KEYWORDS.some((kw) => hasKeyword(norm, kw))) return 'other';
+  if (!norm) return [];
+  if (MULTI_SPORT_KEYS.some((kw) => hasKeyword(norm, kw))) return [];
+  const matched = [];
   for (const [sport, rule] of Object.entries(SPORT_RULES)) {
-    if (rule.keywords.some((kw) => hasKeyword(norm, kw))) return sport;
+    if (rule.test(norm)) matched.push(sport);
   }
-  return null;
+  if (matched.length > 0) return matched;
+  if (OTHER_SPORT_KEYWORDS.some((kw) => hasKeyword(norm, kw))) return ['other'];
+  return [];
+}
+
+function detectSportFromName(text = '') {
+  const list = detectSportsFromName(text);
+  return list[0] || null;
 }
 
 function isSafeMapsUrl(raw) {
@@ -427,41 +478,91 @@ function resetVenueFields() {
   clearVenueCoords();
   hideAllVenueSuggestions();
   updateVenueMismatchWarning();
+  updateVenueSportWarning();
 }
 
 function autoPickDistrictFromText(text) {
   if (els.cArea.value || !text) return;
-  const norm = normalizeVi(text);
-  // Kiểm tra tên dài trước và dùng ranh giới từ để tránh nhầm "Quận 10/11/12" thành "Quận 1"
-  const candidates = [...HCMC_DISTRICTS].sort((a, b) => b.length - a.length);
-  const found = candidates.find((d) => {
-    const clean = normalizeVi(d.replace(/^TP\.\s*/i, ''));
-    if (!clean) return false;
-    if (hasKeyword(norm, clean)) return true;
-    const distNum = clean.match(/^quan\s+(\d+)$/);
-    if (distNum) {
-      const n = distNum[1];
-      return hasKeyword(norm, `q ${n}`) || hasKeyword(norm, `district ${n}`);
-    }
-    return false;
-  });
-  if (found) els.cArea.value = found;
+  const detected = extractDistrictsFromText(text);
+  if (detected.length === 1 && HCMC_DISTRICTS.includes(detected[0].canonical)) {
+    els.cArea.value = detected[0].canonical;
+  }
+}
+
+function evaluateCreateSportWarning() {
+  const venueName = els.cVenueName.value.trim();
+  const selectedSport = els.cSport.value;
+  if (!venueName || !selectedSport) {
+    return { has_warning: false, suggested_sport: '', suggested_label: '', selected_label: '', reason: '' };
+  }
+  const matched = detectSportsFromName(venueName).filter((s) => s !== 'other');
+  if (!matched.length || matched.includes(selectedSport)) {
+    return { has_warning: false, suggested_sport: '', suggested_label: '', selected_label: '', reason: '' };
+  }
+  const suggested = matched[0];
+  const suggestedLabel = SPORT_RULES[suggested]?.label || SPORT_LABELS[suggested] || suggested;
+  const selectedLabel = SPORT_RULES[selectedSport]?.label || SPORT_LABELS[selectedSport] || selectedSport;
+  return {
+    has_warning: true,
+    suggested_sport: suggested,
+    suggested_label: suggestedLabel,
+    selected_label: selectedLabel,
+    reason: `Tên sân "${venueName}" có dấu hiệu là sân ${suggestedLabel}, nhưng môn đang chọn là ${selectedLabel}.`,
+  };
+}
+
+function updateVenueSportWarning() {
+  const warn = evaluateCreateSportWarning();
+  if (!els.venueSportWarning) return warn;
+  if (!warn.has_warning) {
+    els.venueSportWarning.classList.add('hidden');
+    els.venueSportWarning.innerHTML = '';
+    return warn;
+  }
+  els.venueSportWarning.innerHTML = `
+    <div class="warning-box-title">⚠ Cảnh báo môn thể thao chưa khớp</div>
+    <ul class="warning-box-list"><li>${escapeHtml(warn.reason)}</li></ul>
+    <div class="warning-box-note">Nếu sân thực tế có tổ chức môn ${escapeHtml(warn.selected_label)}, bạn vẫn có thể xác nhận khi tạo nhóm.</div>
+    <div class="warning-fix-row">
+      <button type="button" class="btn-warn-outline" data-sport-fix="${escapeHtml(warn.suggested_sport)}">Đổi sang ${escapeHtml(warn.suggested_label)}</button>
+    </div>
+  `;
+  els.venueSportWarning.classList.remove('hidden');
+  return warn;
 }
 
 function checkVenueSportWarning() {
-  const venueName = els.cVenueName.value.trim();
-  const selectedSport = els.cSport.value;
-  if (!venueName) return false;
-  const detected = detectSportFromName(venueName);
-  if (detected && detected !== 'other' && detected !== selectedSport) {
-    const detectedLabel = SPORT_RULES[detected]?.label || detected;
-    const selectedLabel = SPORT_RULES[selectedSport]?.label || selectedSport;
+  return updateVenueSportWarning().has_warning;
+}
+
+function refreshGeoStatusAfterFix() {
+  const addrWarn = evaluateCreateAddressWarning();
+  const sportWarn = evaluateCreateSportWarning();
+  const hasCoords = els.cLat.value !== '' && els.cLng.value !== '';
+  if (addrWarn.has_warning && sportWarn.has_warning) {
     els.venueGeoStatus.className = 'field-hint warn';
+    els.venueGeoStatus.textContent = 'Hãy kiểm tra cảnh báo môn thể thao và cảnh báo khu vực bên dưới.';
+  } else if (sportWarn.has_warning) {
+    els.venueGeoStatus.className = 'field-hint warn';
+    els.venueGeoStatus.textContent = 'Hãy kiểm tra cảnh báo môn thể thao bên dưới.';
+  } else if (addrWarn.has_warning) {
+    els.venueGeoStatus.className = 'field-hint warn';
+    els.venueGeoStatus.textContent = 'Hãy kiểm tra cảnh báo địa chỉ bên dưới hoặc đổi lại Quận/Huyện.';
+  } else if (hasCoords) {
+    const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${Number(els.cLat.value)},${Number(els.cLng.value)}`;
+    els.venueGeoStatus.className = 'field-hint ok';
+    els.venueGeoStatus.innerHTML =
+      `✓ Đã gắn tọa độ sân · ` +
+      `<a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a>`;
+    if (els.cMapsUrl.value.trim() && els.mapsResolveStatus.classList.contains('warn')) {
+      els.mapsResolveStatus.className = 'field-hint ok';
+      els.mapsResolveStatus.textContent = '✓ Thông tin sân đã khớp môn thể thao và khu vực.';
+    }
+  } else {
+    els.venueGeoStatus.className = 'field-hint';
     els.venueGeoStatus.textContent =
-      `Lưu ý: Tên sân giống môn "${detectedLabel}", không khớp "${selectedLabel}" đang chọn.`;
-    return true;
+      'Có thể chọn từ gợi ý, dán link Google Maps hoặc tự nhập tay tên sân + địa chỉ.';
   }
-  return false;
 }
 
 const HCMC_BBOX = { minLon: 106.35, minLat: 10.35, maxLon: 107.03, maxLat: 11.16 };
@@ -562,6 +663,109 @@ function normalizeDistrictName(raw = '') {
   return String(raw).trim();
 }
 
+const HCMC_WARD_TO_DISTRICT = {
+  'Quận 1': ['ben nghe', 'ben thanh', 'da kao', 'tan dinh', 'cau kho', 'cau ong lanh', 'co giang', 'nguyen cu trinh', 'nguyen thai binh', 'pham ngu lao'],
+  'Quận 3': ['vo thi sau', 'ban co', 'nhieu loc'],
+  'Quận 4': ['xom chieu', 'khanh hoi', 'vinh hoi'],
+  'Quận 5': ['cho quan', 'an dong', 'cho lon'],
+  'Quận 6': ['binh tay', 'binh tien', 'binh phu', 'phu lam'],
+  'Quận 7': ['tan thuan', 'tan thuan dong', 'tan thuan tay', 'binh thuan', 'phu thuan', 'tan hung', 'tan kieng', 'tan phong', 'tan quy', 'phu my hung', 'tan my'],
+  'Quận 8': ['chanh hung', 'binh dong', 'phu dinh', 'rach ong', 'hung phu'],
+  'Quận 10': ['dien hong', 'vuon lai', 'hoa hung'],
+  'Quận 11': ['hoa binh', 'phu tho', 'binh thoi', 'minh phung'],
+  'Quận 12': ['dong hung thuan', 'trung my tay', 'tan thoi hiep', 'thoi an', 'an phu dong', 'tan hung thuan', 'thanh loc', 'thanh xuan', 'tan chanh hiep'],
+  'Bình Tân': ['binh hung hoa', 'binh tri dong', 'tan tao', 'an lac'],
+  'Bình Thạnh': ['gia dinh', 'binh loi trung', 'thanh my tay', 'binh quoi'],
+  'Gò Vấp': ['hanh thong', 'an nhon', 'thong tay hoi', 'an hoi dong', 'an hoi tay'],
+  'Phú Nhuận': ['duc nhuan', 'cau kieu'],
+  'Tân Bình': ['tan son hoa', 'tan son nhat', 'bay hien'],
+  'Tân Phú': ['tay thanh', 'tan son nhi', 'phu tho hoa', 'hiep tan', 'son ky', 'phu thanh', 'phu trung', 'hoa thanh'],
+  'TP. Thủ Đức': [
+    'hiep binh', 'hiep binh chanh', 'hiep binh phuoc', 'tam binh', 'tam phu',
+    'linh xuan', 'linh trung', 'linh tay', 'linh dong', 'linh chieu', 'truong tho',
+    'binh chieu', 'binh tho', 'tang nhon phu', 'long binh', 'long phuoc', 'long truong',
+    'long thanh my', 'phuoc long', 'phuoc long a', 'phuoc long b', 'hiep phu', 'phu huu',
+    'truong thanh', 'cat lai', 'binh trung', 'binh trung dong', 'binh trung tay',
+    'an khanh', 'thao dien', 'thu thiem', 'thanh my loi', 'an phu',
+  ],
+  'Bình Chánh': [
+    'vinh loc a', 'vinh loc b', 'vinh loc', 'tan vinh loc', 'binh loi', 'tan nhut',
+    'hung long', 'binh hung', 'phong phu', 'da phuoc', 'quy duc', 'tan kien',
+    'an phu tay', 'le minh xuan', 'pham van hai', 'tan tuc',
+  ],
+  'Nhà Bè': ['hiep phuoc', 'phu xuan', 'phuoc kien', 'phuoc loc', 'nhon duc', 'long thoi'],
+  'Hóc Môn': ['xuan thoi son', 'ba diem', 'dong thanh', 'nhi binh', 'thoi tam thon', 'trung chanh', 'xuan thoi thuong', 'xuan thoi dong'],
+  'Củ Chi': ['an nhon tay', 'thai my', 'nhuan duc', 'tan an hoi', 'phu hoa dong', 'tan phu trung', 'phuoc vinh an', 'hoa phu', 'trung an', 'phuoc hiep', 'pham van coi'],
+  'Cần Giờ': ['binh khanh', 'an thoi dong', 'thanh an', 'can thanh', 'long hoa', 'ly nhon', 'tam thon hiep'],
+};
+
+const WARD_LOOKUP = new Map();
+for (const [district, wards] of Object.entries(HCMC_WARD_TO_DISTRICT)) {
+  for (const w of wards) {
+    WARD_LOOKUP.set(w, district);
+  }
+}
+const WARD_KEYS_SORTED = Array.from(WARD_LOOKUP.keys()).sort((a, b) => b.length - a.length);
+
+// Tọa độ tham khảo (nhiều điểm neo cho địa bàn rộng để tránh cảnh báo nhầm)
+const HCMC_DISTRICT_CENTERS = {
+  'TP. Thủ Đức': [[10.849, 106.762], [10.793, 106.743], [10.771, 106.765], [10.845, 106.785], [10.838, 106.835]],
+  'Quận 1': [[10.775, 106.700]],
+  'Quận 3': [[10.784, 106.684]],
+  'Quận 4': [[10.758, 106.705]],
+  'Quận 5': [[10.754, 106.663]],
+  'Quận 6': [[10.748, 106.635]],
+  'Quận 7': [[10.734, 106.721], [10.751, 106.729]],
+  'Quận 8': [[10.724, 106.628], [10.740, 106.670]],
+  'Quận 10': [[10.773, 106.668]],
+  'Quận 11': [[10.763, 106.647]],
+  'Quận 12': [[10.867, 106.641], [10.845, 106.615], [10.862, 106.695]],
+  'Bình Tân': [[10.765, 106.603], [10.790, 106.601]],
+  'Bình Thạnh': [[10.810, 106.709]],
+  'Gò Vấp': [[10.839, 106.665]],
+  'Phú Nhuận': [[10.799, 106.680]],
+  'Tân Bình': [[10.801, 106.653]],
+  'Tân Phú': [[10.790, 106.628]],
+  'Bình Chánh': [[10.717, 106.597], [10.818, 106.582], [10.723, 106.672]],
+  'Cần Giờ': [[10.411, 106.955], [10.562, 106.820]],
+  'Củ Chi': [[10.973, 106.493], [11.005, 106.560]],
+  'Hóc Môn': [[10.886, 106.592]],
+  'Nhà Bè': [[10.695, 106.705], [10.635, 106.740]],
+};
+
+function minDistanceToDistrictAnchors(lat, lng, canonical) {
+  const anchors = HCMC_DISTRICT_CENTERS[canonical];
+  if (!anchors || !anchors.length) return Infinity;
+  let best = Infinity;
+  for (const [aLat, aLng] of anchors) {
+    const d = haversineMeters(lat, lng, aLat, aLng);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function estimateDistrictMismatchFromCoords(lat, lng, selectedCanonical) {
+  if (!selectedCanonical || !HCMC_DISTRICT_CENTERS[selectedCanonical]) return null;
+  if (!inHcmcClient(lat, lng)) return null;
+  const ranked = Object.keys(HCMC_DISTRICT_CENTERS)
+    .map((canonical) => ({
+      canonical,
+      dist: minDistanceToDistrictAnchors(lat, lng, canonical),
+    }))
+    .sort((a, b) => a.dist - b.dist);
+  const nearest = ranked[0];
+  const selectedDist = minDistanceToDistrictAnchors(lat, lng, selectedCanonical);
+  if (
+    nearest.canonical !== selectedCanonical &&
+    selectedDist > 5000 &&
+    nearest.dist < 8000 &&
+    selectedDist - nearest.dist > 3500
+  ) {
+    return { nearest, selectedDist };
+  }
+  return null;
+}
+
 function extractDistrictsFromText(text = '') {
   const raw = String(text || '').trim();
   if (!raw) return [];
@@ -571,6 +775,62 @@ function extractDistrictsFromText(text = '') {
   const addFound = (canonical, label) => {
     if (!found.has(canonical)) found.set(canonical, { canonical, label });
   };
+
+  // Lớp 1a: tên quận/huyện/thành phố ghi rõ trong chuỗi
+  const numRe = /(?:^|[\s,])(?:quan|q|district)\s*(10|11|12|1|2|3|4|5|6|7|8|9)(?=$|[\s,])/g;
+  let m;
+  while ((m = numRe.exec(normComma)) !== null) {
+    const num = Number(m[1]);
+    if (num === 2 || num === 9) {
+      addFound('TP. Thủ Đức', `Quận ${num} cũ`);
+    } else {
+      addFound(`Quận ${num}`, `Quận ${num}`);
+    }
+  }
+
+  for (const entry of HCMC_DISTRICT_ALIASES) {
+    for (const alias of entry.names) {
+      const re = new RegExp(`(?:^|[\\s,])${alias}(?=$|[\\s,])`, 'g');
+      let nm;
+      while ((nm = re.exec(normComma)) !== null) {
+        const before = normComma.slice(0, nm.index).trimEnd();
+        const after = normComma.slice(nm.index + nm[0].length).trimStart();
+        const precededByStreet = STREET_PREFIX_BEFORE_NAME_RE.test(before);
+        if (precededByStreet && after.length > 0 && !after.startsWith(',')) {
+          continue;
+        }
+        addFound(entry.canonical, entry.canonical);
+      }
+    }
+  }
+
+  // Lớp 1b: địa chỉ Google Maps mới không ghi "Quận X" (vd: "Tân Thuận, Thành phố Hồ Chí Minh")
+  if (found.size === 0) {
+    const rawSegments = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    for (const rawSeg of rawSegments) {
+      const cleanSeg = normalizeVi(rawSeg)
+        .replace(/\b\d{5,6}\b/g, ' ')
+        .replace(/^(?:phuong|ward|xa|thi tran|p)\s+/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleanSeg && WARD_LOOKUP.has(cleanSeg)) {
+        addFound(WARD_LOOKUP.get(cleanSeg), `phường/khu vực ${rawSeg}`);
+      }
+    }
+
+    if (found.size === 0) {
+      for (const w of WARD_KEYS_SORTED) {
+        const re = new RegExp(`(?:^|[\\s,])(?:phuong|ward|xa|thi tran|p)\\s+${w}(?=$|[\\s,])`, 'g');
+        if (re.test(normComma)) {
+          addFound(WARD_LOOKUP.get(w), `phường/khu vực ${w}`);
+          break;
+        }
+      }
+    }
+  }
+
+  return Array.from(found.values());
+}
 
   const numRe = /(?:^|[\s,])(?:quan|q|district)\s*(10|11|12|1|2|3|4|5|6|7|8|9)(?=$|[\s,])/g;
   let m;
@@ -786,7 +1046,17 @@ function evaluateCreateAddressWarning() {
   if (hasCoords && !inHcmcClient(lat, lng)) {
     addWarn('coords_outside_hcmc', 'Tọa độ ghim sân nằm ngoài khu vực TP.HCM.');
   }
-
+// 2b) Lớp 2: so khoảng cách tọa độ tới tâm quận/huyện khi địa chỉ chữ không ghi rõ quận/phường
+  if (hasCoords && inHcmcClient(lat, lng) && areaNorm && addrDistricts.length === 0) {
+    const geoMismatch = estimateDistrictMismatchFromCoords(lat, lng, areaNorm);
+    if (geoMismatch) {
+      addWarn(
+        'coords_district_mismatch',
+        `Tọa độ ghim sân gần ${geoMismatch.nearest.canonical} (cách khoảng ${formatDistanceLabel(geoMismatch.nearest.dist)}), lệch xa so với ${area} (cách khoảng ${formatDistanceLabel(geoMismatch.selectedDist)}).`
+      );
+      if (!suggestedArea) suggestedArea = geoMismatch.nearest.canonical;
+    }
+  }
   // 3) So sánh với snapshot đã lấy từ link Google Maps / gợi ý (nếu vẫn giữ link đó)
   const snap = state.resolvedVenueSnapshot;
   const usingSnapForCurrentUrl = Boolean(snap && mapsUrl && snap.mapsUrl && snap.mapsUrl === mapsUrl);
@@ -1037,11 +1307,25 @@ async function fetchVenueSuggestions(query, mode) {
   }
 }
 
-function selectVenueSuggestion(item) {
-  if (item.name) els.cVenueName.value = item.name;
-  if (item.address) els.cVenueAddr.value = item.address;
-  if (item.maps_url && !els.cMapsUrl.value.trim() && isSafeMapsUrl(item.maps_url)) {
-    els.cMapsUrl.value = item.maps_url;
+updateSearchMapsShortcut();
+  hideAllVenueSuggestions();
+  const addrWarn = updateVenueMismatchWarning();
+  const sportWarn = updateVenueSportWarning();
+
+  if (addrWarn.has_warning || sportWarn.has_warning) {
+    refreshGeoStatusAfterFix();
+  } else if (!els.cVenueName.value.trim()) {
+    els.venueGeoStatus.className = 'field-hint';
+    els.venueGeoStatus.textContent = 'Đã chọn địa chỉ — hãy nhập thêm Tên sân.';
+  } else if (hasCoords) {
+    const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${Number(item.lat)},${Number(item.lng)}`;
+    els.venueGeoStatus.className = 'field-hint ok';
+    els.venueGeoStatus.innerHTML =
+      `✓ Đã chọn sân (${escapeHtml(VENUE_SOURCE_LABELS[item.source] || 'Đã gắn tọa độ')}) · ` +
+      `<a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a>`;
+  } else {
+    els.venueGeoStatus.className = 'field-hint';
+    els.venueGeoStatus.textContent = 'Đã điền thông tin sân (chưa có tọa độ).';
   }
 
   const hasCoords =
@@ -1095,17 +1379,41 @@ function selectVenueSuggestion(item) {
   }
 }
 
-async function handleResolveMapsLink() {
-  const rawUrl = els.cMapsUrl.value.trim();
-  els.mapsResolveStatus.className = 'field-hint';
-  els.mapsResolveStatus.textContent = '';
+const addrWarn = updateVenueMismatchWarning();
+    const sportWarn = updateVenueSportWarning();
+    const hasSportIssue = Boolean(data.sportMismatch || sportWarn.has_warning);
 
-  if (!isSafeMapsResolveUrl(rawUrl)) {
-    els.mapsResolveStatus.className = 'field-hint err';
-    els.mapsResolveStatus.textContent =
-      '✕ Hãy dán link Google Maps dạng https:// (maps.app.goo.gl, goo.gl/maps hoặc google.com/maps).';
-    return;
-  }
+    if (hasSportIssue && addrWarn.has_warning) {
+      els.mapsResolveStatus.className = 'field-hint warn';
+      els.mapsResolveStatus.textContent =
+        '⚠ Đã lấy thông tin từ link, nhưng môn thể thao và khu vực đều chưa khớp lựa chọn hiện tại.';
+      els.venueGeoStatus.className = 'field-hint warn';
+      els.venueGeoStatus.textContent =
+        'Hãy kiểm tra cả 2 khung cảnh báo vàng bên dưới trước khi tạo nhóm.';
+    } else if (hasSportIssue) {
+      els.mapsResolveStatus.className = 'field-hint warn';
+      els.mapsResolveStatus.textContent =
+        `⚠ Đã lấy thông tin từ link, nhưng sân giống môn "${sportWarn.suggested_label || data.detectedSportLabel}", khác với môn đang chọn.`;
+      els.venueGeoStatus.className = 'field-hint warn';
+      els.venueGeoStatus.textContent = 'Hãy kiểm tra cảnh báo môn thể thao bên dưới.';
+    } else if (addrWarn.has_warning) {
+      els.mapsResolveStatus.className = 'field-hint warn';
+      els.mapsResolveStatus.textContent =
+        '⚠ Đã lấy thông tin từ link, nhưng địa chỉ/quận chưa khớp với lựa chọn hiện tại.';
+      els.venueGeoStatus.className = 'field-hint warn';
+      els.venueGeoStatus.textContent =
+        data.addressMissing
+          ? 'Link chưa kèm địa chỉ chi tiết — hãy tự nhập Địa chỉ sân và kiểm tra cảnh báo vàng bên dưới.'
+          : 'Hãy kiểm tra cảnh báo vàng bên dưới hoặc đổi lại Quận/Huyện.';
+    } else {
+      els.mapsResolveStatus.className = 'field-hint ok';
+      els.mapsResolveStatus.textContent = '✓ Đã lấy thông tin sân từ link Google Maps.';
+      els.venueGeoStatus.className = 'field-hint ok';
+      els.venueGeoStatus.textContent =
+        data.lat !== null && data.lng !== null
+          ? '✓ Đã gắn tọa độ từ Google Maps.'
+          : '✓ Đã điền tên/địa chỉ từ link Google Maps.';
+    }
 
   els.btnResolveMaps.disabled = true;
   els.btnResolveMaps.textContent = 'Đang lấy...';
@@ -1430,6 +1738,25 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+function fillSportSelect(selectEl, { includeAll = false, preserveValue = true } = {}) {
+  if (!selectEl) return;
+  const prev = preserveValue ? selectEl.value : '';
+  const opts = [];
+  if (includeAll) opts.push('<option value="">Tất cả môn</option>');
+  for (const s of SPORTS) {
+    opts.push(`<option value="${escapeHtml(s.value)}">${escapeHtml(s.label)}</option>`);
+  }
+  selectEl.innerHTML = opts.join('');
+  if (prev && Array.from(selectEl.options).some((o) => o.value === prev)) {
+    selectEl.value = prev;
+  }
+}
+
+function populateSportSelects() {
+  fillSportSelect(els.filterSport, { includeAll: true });
+  fillSportSelect(els.cSport, { includeAll: false });
+}
+
 // --- Lọc & Hiển thị danh sách nhóm ---
 function populateDistrictSelects() {
   const filterOpts = ['<option value="">Tất cả quận/huyện</option>']
@@ -1614,22 +1941,9 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
   `;
 }
 
-function buildDraftOptions(match, count) {
-  const opts = [];
-  if (match.sport === 'badminton') {
+if (match.sport === 'badminton' || match.sport === 'pickleball' || match.sport === 'tennis') {
     opts.push('<option value="pairs">Cặp đôi</option>');
   }
-  if (count >= 4) {
-    opts.push('<option value="2">2 đội</option>');
-  }
-  if (count >= 6) {
-    opts.push('<option value="3">3 đội</option>');
-  }
-  if (count >= 8) {
-    opts.push('<option value="4">4 đội</option>');
-  }
-  return opts.join('');
-}
 
 function renderDetailModal(detail) {
   const { match, participants, viewer } = detail;
@@ -2105,17 +2419,6 @@ async function handleCreateSubmit(event) {
     return;
   }
 
-  const detectedSport = detectSportFromName(venueName);
-  if (detectedSport && detectedSport !== 'other' && detectedSport !== els.cSport.value) {
-    const detectedLabel = SPORT_RULES[detectedSport]?.label || detectedSport;
-    const selectedLabel = SPORT_RULES[els.cSport.value]?.label || els.cSport.value;
-    els.createError.textContent =
-      `Tên sân thuộc môn "${detectedLabel}", không khớp với môn "${selectedLabel}" đang chọn.`;
-    els.createError.classList.remove('hidden');
-    els.cVenueName.focus();
-    return;
-  }
-
   const payload = {
     sport: els.cSport.value,
     skill_level: els.cSkill.value,
@@ -2201,20 +2504,33 @@ async function handleCreateSubmit(event) {
     }
   }
 
-  const warning = updateVenueMismatchWarning();
-  if (warning.has_warning) {
+const warning = updateVenueMismatchWarning();
+  const sportWarn = updateVenueSportWarning();
+  const allReasons = [
+    ...(sportWarn.has_warning ? [sportWarn.reason] : []),
+    ...(warning.has_warning ? warning.reasons : []),
+  ];
+  if (allReasons.length > 0) {
     els.btnSubmitCreate.disabled = false;
     els.btnSubmitCreate.textContent = 'Tạo nhóm';
+    const title =
+      sportWarn.has_warning && warning.has_warning
+        ? '⚠ Cảnh báo môn thể thao & địa chỉ chưa khớp'
+        : sportWarn.has_warning
+          ? '⚠ Cảnh báo môn thể thao chưa khớp'
+          : '⚠ Cảnh báo địa chỉ không khớp';
     const proceed = await openWarningConfirmModal({
-      title: '⚠ Cảnh báo địa chỉ không khớp',
-      lead: 'Hệ thống phát hiện thông tin địa điểm bạn nhập chưa khớp. Bạn vẫn có thể tạo nhóm này ngay bây giờ.',
-      reasons: warning.reasons,
-      note: 'Nếu tiếp tục, nhóm sẽ hiển thị cảnh báo vàng để người xem và người tham gia tự kiểm tra và xác nhận.',
+      title,
+      lead: 'Hệ thống phát hiện thông tin nhóm bạn nhập có dấu hiệu chưa khớp. Bạn vẫn có thể tạo nhóm này nếu đã kiểm tra kỹ.',
+      reasons: allReasons,
+      note: warning.has_warning
+        ? 'Nếu tiếp tục, nhóm sẽ hiển thị cảnh báo vàng để người xem và người tham gia tự kiểm tra và xác nhận.'
+        : 'Hãy chắc chắn sân này thực tế có tổ chức môn bạn đang chọn.',
       cancelText: 'Quay lại sửa',
       proceedText: 'Vẫn tạo nhóm',
     });
     if (!proceed) return;
-    payload.confirm_address_warning = true;
+    if (warning.has_warning) payload.confirm_address_warning = true;
     els.btnSubmitCreate.disabled = true;
   }
 
@@ -2363,6 +2679,7 @@ els.btnOpenCreate.addEventListener('click', () => {
   if (!els.cStartTime.value) els.cStartTime.value = getDefaultDateTimeLocal();
   updateSearchMapsShortcut();
   updateVenueMismatchWarning();
+  updateVenueSportWarning(); // <-- thêm dòng này
   loadLocalVenues();
   openModal(els.createModal);
 });
@@ -2418,11 +2735,8 @@ els.cHostContact.addEventListener('input', () => {
 
 els.cSport.addEventListener('change', () => {
   hideAllVenueSuggestions();
-  if (!checkVenueSportWarning()) {
-    if (!els.cLat.value && !els.cLng.value) {
-      clearVenueCoords();
-    }
-  }
+  updateVenueSportWarning();
+  refreshGeoStatusAfterFix();
 });
 
 els.cArea.addEventListener('change', () => {
@@ -2447,6 +2761,8 @@ els.venueMismatchWarning.addEventListener('click', (e) => {
     els.cArea.value = btn.dataset.area;
     updateSearchMapsShortcut();
     updateVenueMismatchWarning();
+    updateVenueSportWarning();
+    refreshGeoStatusAfterFix();
     showToast(`Đã đổi khu vực sang ${btn.dataset.area}.`);
   } else if (fix === 'restore-snap' && state.resolvedVenueSnapshot) {
     const snap = state.resolvedVenueSnapshot;
@@ -2459,8 +2775,9 @@ els.venueMismatchWarning.addEventListener('click', (e) => {
     els.cVenueSource.value = snap.source || 'google_link';
     state.clientEditedAfterMapsPick = false;
     updateSearchMapsShortcut();
-    checkVenueSportWarning();
     updateVenueMismatchWarning();
+    updateVenueSportWarning();
+    refreshGeoStatusAfterFix();
     showToast('Đã khôi phục thông tin theo link Google Maps.');
   } else if (fix === 'clear-maps-url') {
     els.cMapsUrl.value = '';
@@ -2469,9 +2786,26 @@ els.venueMismatchWarning.addEventListener('click', (e) => {
     state.resolvedVenueSnapshot = null;
     state.clientEditedAfterMapsPick = false;
     updateVenueMismatchWarning();
+    updateVenueSportWarning();
+    refreshGeoStatusAfterFix();
     showToast('Đã xóa link Google Maps cũ.');
   }
 });
+
+if (els.venueSportWarning) {
+  els.venueSportWarning.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sport-fix]');
+    if (!btn) return;
+    const fixSport = btn.dataset.sportFix;
+    if (!fixSport) return;
+    els.cSport.value = fixSport;
+    hideAllVenueSuggestions();
+    updateVenueSportWarning();
+    updateVenueMismatchWarning();
+    refreshGeoStatusAfterFix();
+    showToast(`Đã đổi môn sang ${SPORT_LABELS[fixSport] || fixSport}.`);
+  });
+}
 
 els.cVenueName.addEventListener('input', () => {
   const curUrl = els.cMapsUrl.value.trim();
@@ -2620,6 +2954,7 @@ els.detailContent.addEventListener('click', async (e) => {
 
 // Khởi động
 (function init() {
+  populateSportSelects();
   populateDistrictSelects();
   els.cStartTime.value = getDefaultDateTimeLocal();
   updateSearchMapsShortcut();

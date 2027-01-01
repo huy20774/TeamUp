@@ -1,241 +1,34 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeamUP — Ghép đội thể thao: Trẻ khỏe, tự do</title>
-  <meta name="description" content="Tạo nhóm và tìm đồng đội bóng đá, cầu lông, bơi lội theo khu vực TP.HCM, giờ chơi và trình độ. Định vị Google Maps và chat nội bộ ngay trên web." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://huy20774.github.io/TeamUp/keo.html" />
-  <meta property="og:title" content="TeamUP — Ghép đội thể thao nhanh gọn" />
-  <meta property="og:description" content="Tìm đồng đội bóng đá, cầu lông, bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
-  <link rel="stylesheet" href="./keo.css?v=3" />
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="./keo.html" class="brand">
-        <span class="brand-badge">TU</span>
-        <div>
-          <div class="brand-name">TeamUP</div>
-          <div class="brand-tagline">Trẻ khỏe, tự do</div>
-        </div>
-      </a>
-      <div class="header-actions">
-        <button type="button" id="btnRefresh" class="btn btn-ghost">Làm mới</button>
-        <button type="button" id="btnOpenCreate" class="btn btn-primary">+ Tạo nhóm</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container main-content">
-    <section class="hero">
-      <h1>Tạo nhóm nhanh, ghép đúng trình độ</h1>
-      <p>Chọn nhóm bóng đá, cầu lông hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
-    </section>
-
-    <section class="filter-panel" aria-label="Bộ lọc nhóm">
-      <div class="filter-grid">
-        <label class="field">
-          <span>Môn thể thao</span>
-          <select id="filterSport">
-            <option value="">Tất cả môn</option>
-            <option value="football">Bóng đá</option>
-            <option value="badminton">Cầu lông</option>
-            <option value="swimming">Bơi lội</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Khu vực / Quận</span>
-          <select id="filterArea"></select>
-        </label>
-
-        <label class="field">
-          <span>Trình độ</span>
-          <select id="filterSkill">
-            <option value="">Mọi trình độ</option>
-            <option value="beginner">Mới chơi</option>
-            <option value="intermediate">Trung bình</option>
-            <option value="advanced">Khá / Giỏi</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Khung giờ / Ngày</span>
-          <select id="filterTime">
-            <option value="">Tất cả giờ</option>
-            <option value="today">Hôm nay</option>
-            <option value="tomorrow">Ngày mai</option>
-            <option value="weekend">Cuối tuần</option>
-            <option value="morning">Buổi sáng</option>
-            <option value="afternoon">Buổi chiều</option>
-            <option value="evening">Buổi tối</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Trạng thái</span>
-          <select id="filterStatus">
-            <option value="">Đang mở &amp; Đã đủ</option>
-            <option value="open">Chỉ đang mở</option>
-            <option value="full">Đã đủ người</option>
-            <option value="done">Đã hoàn thành</option>
-            <option value="cancelled">Đã hủy</option>
-            <option value="all">Tất cả trạng thái</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="filter-footer">
-        <label class="checkbox-label">
-          <input type="checkbox" id="filterOnlyAvailable" />
-          <span>Chỉ hiện nhóm còn slot trống</span>
-        </label>
-        <div class="filter-footer-right">
-          <span id="matchStats" class="stats-text">Đang tải...</span>
-          <button type="button" id="btnResetFilters" class="btn btn-text">Xóa bộ lọc</button>
-        </div>
-      </div>
-    </section>
-
-    <div id="statusBanner" class="banner hidden" role="status"></div>
-    <section id="matchList" class="match-grid" aria-live="polite"></section>
-  </main>
-
-  <!-- Modal Tạo nhóm -->
-  <div id="createModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
-    <div class="modal-backdrop" data-close="createModal"></div>
-    <div class="modal-dialog modal-dialog-lg">
-      <div class="modal-header">
-        <h2 id="createModalTitle">Tạo nhóm mới</h2>
-        <button type="button" class="icon-btn" id="btnCloseCreate" aria-label="Đóng">×</button>
-      </div>
-      <form id="createForm" class="modal-body form-stack" novalidate>
-        <div class="form-row-2">
-          <label class="field">
-            <span>Môn thể thao *</span>
-            <select id="cSport" required>
-              <option value="badminton">Cầu lông</option>
-              <option value="football">Bóng đá</option>
-              <option value="swimming">Bơi lội</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Trình độ nhóm *</span>
-            <select id="cSkill" required>
-              <option value="all">Mọi trình độ</option>
-              <option value="beginner">Mới chơi</option>
-              <option value="intermediate">Trung bình</option>
-              <option value="advanced">Khá / Giỏi</option>
-            </select>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Tên nhóm / buổi chơi *</span>
-          <input type="text" id="cTitle" required maxlength="120" placeholder="VD: Đánh đôi cầu lông tối T3 vui vẻ" />
-        </label>
-
-        <div class="form-row-2">
-          <label class="field">
-            <span>Quận / Huyện *</span>
-            <select id="cArea" required></select>
-          </label>
-          <label class="field">
-            <span>Thời gian bắt đầu *</span>
-            <input type="datetime-local" id="cStartTime" required />
-          </label>
-        </div>
-
-        <div class="field autocomplete-wrap">
-          <div class="field-label-row">
-            <span>Sân thể thao *</span>
-            <a id="cSearchMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="mini-link">Tìm trên Google Maps ↗</a>
-          </div>
-          <input type="text" id="cLocation" required maxlength="240" autocomplete="off" placeholder="Gõ tên sân thể thao để chọn từ gợi ý..." />
-          <div id="locationSuggestions" class="autocomplete-menu hidden" role="listbox"></div>
-          <div id="locationGeoStatus" class="field-hint"></div>
-          <input type="hidden" id="cVenueName" />
-          <input type="hidden" id="cVenueAddr" />
-          <input type="hidden" id="cLat" />
-          <input type="hidden" id="cLng" />
-        </div>
-
-        <label class="field">
-          <span>Link Google Maps</span>
-          <input type="url" id="cMapsUrl" maxlength="500" placeholder="VD: https://maps.app.goo.gl/..." />
-        </label>
-
-        <div class="form-row-2">
-          <label class="field">
-            <span>Số người tối đa *</span>
-            <input type="number" id="cMaxPlayers" required min="2" max="100" value="8" />
-          </label>
-          <label class="field">
-            <span>Phí / người</span>
-            <input type="number" id="cFee" min="0" max="10000000" step="1000" value="0" />
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Ghi chú nhóm</span>
-          <textarea id="cNote" rows="2" maxlength="500" placeholder="VD: Chia tiền sân + cầu tại sân, đến trước 10 phút..."></textarea>
-        </label>
-
-        <div class="form-section-box">
-          <div class="form-section-title">Thông tin trưởng nhóm</div>
-          <div class="form-row-2">
-            <label class="field">
-              <span>Tên trưởng nhóm *</span>
-              <input type="text" id="cHostName" required maxlength="80" placeholder="VD: Nguyễn Văn A" />
-            </label>
-            <label class="field">
-              <span>Số điện thoại *</span>
-              <input type="tel" id="cHostContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" />
-              <div id="cHostPhoneHint" class="field-hint"></div>
-            </label>
-          </div>
-          <div class="form-row-2" style="margin-top: 10px;">
-            <label class="field">
-              <span>Trình độ của bạn *</span>
-              <select id="cHostSkill">
-                <option value="beginner">Mới chơi</option>
-                <option value="intermediate" selected>Trung bình</option>
-                <option value="advanced">Khá / Giỏi</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Ghi chú của bạn</span>
-              <input type="text" id="cHostNote" maxlength="300" placeholder="VD: Đã đặt sân, mang sẵn bóng/cầu..." />
-            </label>
-          </div>
-        </div>
-
-        <div id="createError" class="form-error hidden"></div>
-
-        <div class="modal-footer-actions">
-          <button type="button" class="btn btn-ghost" id="btnCancelCreate">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Tạo nhóm</button>
-        </div>
-      </form>
-    </div>
+<!-- Sân thể thao -->
+<div class="field">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <label for="venueName">Sân thể thao *</label>
+    <a href="https://www.google.com/maps" target="_blank" rel="noopener">Tìm trên Google Maps ↗</a>
   </div>
+  <input id="venueName" type="text" autocomplete="off"
+    placeholder="Gõ tên sân (VD: Sân cầu lông T-SMASH, Hồ bơi...)" />
+  <div id="venueNameSuggest" class="suggest-box" hidden></div>
+</div>
 
-  <!-- Modal Chi tiết nhóm -->
-  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết nhóm">
-    <div class="modal-backdrop" data-close="detailModal"></div>
-    <div class="modal-dialog modal-dialog-lg">
-      <div class="modal-header">
-        <h2 id="detailModalTitle">Chi tiết nhóm</h2>
-        <button type="button" class="icon-btn" id="btnCloseDetail" aria-label="Đóng">×</button>
-      </div>
-      <div id="detailContent" class="modal-body"></div>
-    </div>
+<!-- Ô ĐỊA CHỈ MỚI -->
+<div class="field">
+  <label for="venueAddress">Địa chỉ sân *</label>
+  <input id="venueAddress" type="text" autocomplete="off"
+    placeholder="Gõ hoặc dán địa chỉ (VD: 4 Đường số 8, Thủ Đức...)" />
+  <div id="venueAddressSuggest" class="suggest-box" hidden></div>
+</div>
+
+<!-- Link Google Maps -->
+<div class="field">
+  <label for="mapsUrl">Link Google Maps</label>
+  <div style="display:flex; gap:8px;">
+    <input id="mapsUrl" type="url" placeholder="Dán link https://maps.app.goo.gl/..." />
+    <button type="button" id="btnParseMaps">Lấy thông tin</button>
   </div>
+</div>
 
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <script src="./keo.js?v=3"></script>
-</body>
-</html>
+<!-- Thông báo trạng thái / cảnh báo lệch môn -->
+<div id="venueHint" class="hint-line"></div>
+<div id="sportMismatchBox" class="warn-box" hidden>
+  <span id="sportMismatchText"></span>
+  <button type="button" id="btnSwitchSport"></button>
+</div>

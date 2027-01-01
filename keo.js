@@ -1,6 +1,8 @@
 const API_BASE = 'https://team-up-api.huy20774.workers.dev';
 const HOST_TOKENS_KEY = 'teamup_host_tokens';
 const MEMBER_TOKENS_KEY = 'teamup_member_tokens';
+const DARK_MODE_KEY = 'teamup_dark_mode';
+const AUTH_SESSION_KEY = 'teamup_session_v1';
 
 const HCMC_DISTRICTS = [
   'TP. Thủ Đức',
@@ -1483,22 +1485,78 @@ function saveMemberToken(matchId, token) {
 }
 
 // Hook tạm để gắn Auth JWT/session sau này (hiện để trống để test với Worker REQUIRE_AUTH != "true")
-function getAuthAccessToken() {
-  // TODO: Trả về access token thật từ hệ thống đăng nhập khi bật REQUIRE_AUTH trên Worker.
-  return '';
+function readSharedSession() {
+  try {
+    const raw =
+      localStorage.getItem(AUTH_SESSION_KEY) ||
+      sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (parsed.tokenExpiresAt && Date.now() / 1000 >= Number(parsed.tokenExpiresAt)) {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
-function getAuthHeaders(matchId) {
-  const headers = {};
-  const accessToken = getAuthAccessToken();
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  if (matchId !== undefined && matchId !== null) {
-    const hostToken = getHostToken(matchId);
-    const memberToken = getMemberToken(matchId);
-    if (hostToken) headers['X-Host-Token'] = hostToken;
-    if (memberToken) headers['X-Member-Token'] = memberToken;
+function getAuthAccessToken() {
+  const s = readSharedSession();
+  return String(s?.accessToken || s?.token || '').trim();
+}
+
+function applySavedDarkMode() {
+  let isDark = false;
+  try {
+    isDark = localStorage.getItem(DARK_MODE_KEY) === '1';
+  } catch {
+    isDark = false;
   }
-  return headers;
+  document.documentElement.classList.toggle('dark', isDark);
+  if (els.darkModeIcon) {
+    els.darkModeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  }
+  if (els.themeColorMeta) {
+    els.themeColorMeta.setAttribute('content', isDark ? '#0F172A' : '#161B64');
+  }
+}
+
+function toggleDarkMode() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try {
+    localStorage.setItem(DARK_MODE_KEY, isDark ? '1' : '0');
+  } catch {}
+  if (els.darkModeIcon) {
+    els.darkModeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  }
+  if (els.themeColorMeta) {
+    els.themeColorMeta.setAttribute('content', isDark ? '#0F172A' : '#161B64');
+  }
+}
+
+function renderHeaderAuthBadge() {
+  if (!els.headerAuthArea) return;
+  const s = readSharedSession();
+  if (s && (s.display_name || s.fullName)) {
+    const name = s.display_name || s.fullName;
+    const verified = Boolean(s.phone_verified ?? s.phoneVerified);
+    const dotClass = verified ? 'ok' : 'warn';
+    const dotTitle = verified ? 'Đã xác minh SĐT' : 'Chưa xác minh SĐT';
+    els.headerAuthArea.innerHTML = `
+      <a href="./index.html?tab=profile" class="auth-chip-btn" title="${escapeHtml(dotTitle)}">
+        <span>${escapeHtml(name)}</span>
+        <i class="fa-solid ${verified ? 'fa-circle-check' : 'fa-circle-exclamation'} auth-chip-dot ${dotClass}"></i>
+      </a>
+    `;
+  } else {
+    els.headerAuthArea.innerHTML = `
+      <a href="./index.html?tab=profile" class="auth-chip-btn">Đăng nhập</a>
+    `;
+  }
 }
 
 // --- Share, Toast & Modal ---
@@ -2647,6 +2705,10 @@ els.btnCloseDetail.addEventListener('click', () => closeModal(els.detailModal));
 els.btnCloseConfirm.addEventListener('click', () => resolveConfirmModal(false));
 els.btnConfirmCancel.addEventListener('click', () => resolveConfirmModal(false));
 els.btnConfirmProceed.addEventListener('click', () => resolveConfirmModal(true));
+btnToggleDark: document.getElementById('btnToggleDark'),
+  darkModeIcon: document.getElementById('darkModeIcon'),
+  themeColorMeta: document.getElementById('themeColorMeta'),
+  headerAuthArea: document.getElementById('headerAuthArea'),
 
 document.querySelectorAll('.modal-backdrop').forEach((bd) => {
   bd.addEventListener('click', () => {
@@ -2922,3 +2984,25 @@ els.detailContent.addEventListener('click', async (e) => {
     openMatchDetail(Number(initialMatchId), { updateUrl: false });
   }
 })();
+applySavedDarkMode();
+  renderHeaderAuthBadge();
+
+  if (els.btnToggleDark) {
+    els.btnToggleDark.addEventListener('click', toggleDarkMode);
+  }
+
+  // Đồng bộ trực tiếp khi đổi Dark Mode hoặc đăng nhập/đăng xuất từ tab index.html
+  window.addEventListener('storage', (e) => {
+    if (e.key === DARK_MODE_KEY || e.key === null) {
+      applySavedDarkMode();
+    }
+    if (e.key === AUTH_SESSION_KEY || e.key === null) {
+      renderHeaderAuthBadge();
+    }
+  });
+
+  // Đồng bộ khi quay lại bằng nút Back/Forward (bfcache)
+  window.addEventListener('pageshow', () => {
+    applySavedDarkMode();
+    renderHeaderAuthBadge();
+  });

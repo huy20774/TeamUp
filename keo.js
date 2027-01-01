@@ -214,6 +214,10 @@ const els = {
   btnConfirmCancel: document.getElementById('btnConfirmCancel'),
   btnConfirmProceed: document.getElementById('btnConfirmProceed'),
   toast: document.getElementById('toast'),
+  btnToggleDark: document.getElementById('btnToggleDark'),
+darkModeIcon: document.getElementById('darkModeIcon'),
+themeColorMeta: document.getElementById('themeColorMeta'),
+headerAuthArea: document.getElementById('headerAuthArea'),
 };
 
 function escapeHtml(value) {
@@ -2705,11 +2709,6 @@ els.btnCloseDetail.addEventListener('click', () => closeModal(els.detailModal));
 els.btnCloseConfirm.addEventListener('click', () => resolveConfirmModal(false));
 els.btnConfirmCancel.addEventListener('click', () => resolveConfirmModal(false));
 els.btnConfirmProceed.addEventListener('click', () => resolveConfirmModal(true));
-btnToggleDark: document.getElementById('btnToggleDark'),
-  darkModeIcon: document.getElementById('darkModeIcon'),
-  themeColorMeta: document.getElementById('themeColorMeta'),
-  headerAuthArea: document.getElementById('headerAuthArea'),
-
 document.querySelectorAll('.modal-backdrop').forEach((bd) => {
   bd.addEventListener('click', () => {
     const target = document.getElementById(bd.dataset.close);

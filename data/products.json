@@ -1,0 +1,815 @@
+[
+  {
+    "id": 1,
+    "name": "Giày đá banh sân cỏ nhân tạo Predator Pro TF",
+    "sport": "Bóng đá",
+    "subCategory": "Giày",
+    "price": 1450000,
+    "brand": "Adidas",
+    "material": "Da tổng hợp HybridTouch + Đế TF",
+    "colors": [
+      "Xanh Navy / Đen",
+      "Trắng / Đỏ",
+      "Đen / Bạc"
+    ],
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Đinh TF bám sân tốt, form ôm chân",
+    "description": "Thiết kế dành riêng cho mặt sân cỏ nhân tạo 5v5 và 7v7, vùng mũi dập vân tăng độ ma sát khi sút xoáy, đệm EVA giảm chấn êm ái.",
+    "img": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Gợi ý nổi bật",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 101,
+    "name": "Giày bóng đá Speedflow X",
+    "sport": "Bóng đá",
+    "subCategory": "Giày",
+    "price": 1620000,
+    "brand": "Nike",
+    "material": "Sợi dệt Flyknit + Đế cao su",
+    "colors": [
+      "Xanh Dương",
+      "Đen Tuyền",
+      "Cam Đậm"
+    ],
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "spec": "Upper siêu nhẹ, tăng tốc mượt mà",
+    "description": "Phiên bản tốc độ tối ưu khả năng bứt tốc trong phạm vi hẹp, cổ thun ôm gọn cổ chân và hạn chế trơn trượt.",
+    "img": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 102,
+    "name": "Áo đấu tập luyện thoáng khí TeamUp Pro",
+    "sport": "Bóng đá",
+    "subCategory": "Áo",
+    "price": 320000,
+    "brand": "TEAMUP Pro",
+    "material": "Polyester lưới AeroDry",
+    "colors": [
+      "Navy / Hồng",
+      "Trắng / Navy",
+      "Xanh Dương"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "spec": "Vải lưới thấm hút mồ hôi nhanh",
+    "description": "Áo tập chuyên dụng thoáng khí, đường may phẳng chống cọ xát khi vận động cường độ cao suốt 90 phút.",
+    "img": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 103,
+    "name": "Bóng đá thi đấu FIFA Quality Pro Size 5",
+    "sport": "Bóng đá",
+    "subCategory": "Bóng",
+    "price": 590000,
+    "brand": "Molten",
+    "material": "PU cao cấp + Ruột Butyl",
+    "colors": [
+      "Trắng / Xanh Navy",
+      "Vàng / Xanh"
+    ],
+    "sizes": [
+      "Size 5"
+    ],
+    "spec": "Độ tròn chuẩn, giữ hơi bền bỉ",
+    "description": "Bóng tiêu chuẩn thi đấu và tập luyện nâng cao, bề mặt nhám nhẹ giúp kiểm soát bóng ổn định cả khi trời ẩm.",
+    "img": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 4,
+    "name": "Bóng rổ thi đấu da tổng hợp Size 7",
+    "sport": "Bóng rổ",
+    "subCategory": "Bóng",
+    "price": 650000,
+    "brand": "Spalding",
+    "material": "Da composite cao cấp",
+    "colors": [
+      "Cam Truyền Thống",
+      "Đen / Cam"
+    ],
+    "sizes": [
+      "Size 7"
+    ],
+    "spec": "Chống trơn trượt, chơi cả trong nhà & ngoài trời",
+    "description": "Rãnh bóng sâu giúp bám tay tốt khi dẫn bóng và ném 3 điểm, chịu mài mòn cao trên sân bê tông lẫn sàn gỗ.",
+    "img": "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Bán chạy",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 201,
+    "name": "Giày bóng rổ High-Top Air Bounce",
+    "sport": "Bóng rổ",
+    "subCategory": "Giày",
+    "price": 1950000,
+    "brand": "Nike",
+    "material": "Mesh gia cố TPU + Đệm khí",
+    "colors": [
+      "Trắng / Xanh Navy",
+      "Đen / Đỏ"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "spec": "Đệm khí êm ái, bảo vệ cổ chân",
+    "description": "Hỗ trợ tiếp đất an toàn sau các pha bật nhảy, đế vân xương cá chống trượt đa hướng.",
+    "img": "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 202,
+    "name": "Áo Jersey bóng rổ Mesh Street",
+    "sport": "Bóng rổ",
+    "subCategory": "Áo",
+    "price": 380000,
+    "brand": "Under Armour",
+    "material": "Lưới thể thao 2 lớp",
+    "colors": [
+      "Đen / Trắng",
+      "Xanh Navy"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "spec": "Form rộng năng động, thoáng khí",
+    "description": "Kiểu dáng sát nách thoải mái cho các trận 3x3 và 5x5 ngoài trời.",
+    "img": "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 2,
+    "name": "Vợt cầu lông carbon Aero Smash 88",
+    "sport": "Cầu lông",
+    "subCategory": "Vợt",
+    "price": 1890000,
+    "brand": "Yonex",
+    "material": "HM Graphite + Carbon Nano",
+    "colors": [
+      "Đen / Xanh Navy",
+      "Xanh Navy / Trắng"
+    ],
+    "sizes": [
+      "4U G5",
+      "3U G5"
+    ],
+    "spec": "Trọng lượng 4U, cân bằng công thủ",
+    "description": "Khung vợt khí động học giảm cản gió, trợ lực tốt cho các pha phản tạt và đập cầu cuối sân.",
+    "img": "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Gợi ý nổi bật",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 301,
+    "name": "Giày cầu lông Court Grip Pro",
+    "sport": "Cầu lông",
+    "subCategory": "Giày",
+    "price": 1380000,
+    "brand": "Victor",
+    "material": "Da PU + Đế Hexagrip",
+    "colors": [
+      "Trắng / Đỏ Hồng",
+      "Xanh Than"
+    ],
+    "sizes": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "spec": "Đế chống lật cổ chân, bám thảm tốt",
+    "description": "Tăng độ ổn định khi di chuyển ngang liên tục, lót trong êm giảm sốc gót chân.",
+    "img": "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 302,
+    "name": "Áo cầu lông Dry-Fit Pro",
+    "sport": "Cầu lông",
+    "subCategory": "Áo",
+    "price": 290000,
+    "brand": "Li-Ning",
+    "material": "Thun lạnh AT Dry",
+    "colors": [
+      "Trắng / Đen",
+      "Xanh Navy"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "spec": "Co giãn 4 chiều, siêu nhẹ",
+    "description": "Thoát nhiệt nhanh, giữ cơ thể khô ráo trong suốt set đấu.",
+    "img": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 3,
+    "name": "Bộ vợt & bóng Pickleball USAPA Fiber",
+    "sport": "Pickleball",
+    "subCategory": "Vợt",
+    "price": 980000,
+    "brand": "Selkirk",
+    "material": "Sợi thủy tinh + Lõi tổ ong",
+    "colors": [
+      "Đen / Hồng",
+      "Xanh Ngọc"
+    ],
+    "sizes": [
+      "Grip Standard (16mm)"
+    ],
+    "spec": "Mặt sợi thủy tinh, kèm 3 bóng",
+    "description": "Điểm ngọt rộng, kiểm soát bóng chính xác cho cả người mới chơi và trình độ trung bình.",
+    "img": "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Xu hướng 2027",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 401,
+    "name": "Bóng Pickleball 40 lỗ Outdoor",
+    "sport": "Pickleball",
+    "subCategory": "Bóng",
+    "price": 190000,
+    "brand": "Franklin",
+    "material": "Nhựa TPE đúc nguyên khối",
+    "colors": [
+      "Vàng Quang Phổ"
+    ],
+    "sizes": [
+      "Set 3 bóng",
+      "Set 6 bóng"
+    ],
+    "spec": "Độ nảy đồng đều, chịu va đập cao",
+    "description": "Thiết kế 40 lỗ chuẩn thi đấu ngoài trời, bay ổn định trước gió.",
+    "img": "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 402,
+    "name": "Túi đeo thể thao Pickleball Pro",
+    "sport": "Pickleball",
+    "subCategory": "Phụ kiện",
+    "price": 460000,
+    "brand": "Joola",
+    "material": "Vải Oxford chống nước",
+    "colors": [
+      "Đen / Xám",
+      "Xám Khói"
+    ],
+    "sizes": [
+      "Tiêu chuẩn"
+    ],
+    "spec": "Ngăn vợt chống sốc, chống thấm nước",
+    "description": "Sức chứa 2–4 vợt, có ngăn riêng đựng giày và bình nước.",
+    "img": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 6,
+    "name": "Ống 3 bóng Tennis cao cấp Tour Gold",
+    "sport": "Tennis",
+    "subCategory": "Bóng",
+    "price": 210000,
+    "brand": "Wilson",
+    "material": "Nỉ dệt + Cao su nén",
+    "colors": [
+      "Vàng Optic"
+    ],
+    "sizes": [
+      "Ống 3 bóng"
+    ],
+    "spec": "Nỉ dệt bền bỉ, giữ áp suất lâu",
+    "description": "Phù hợp sân cứng và sân đất nện, độ nảy chuẩn.",
+    "img": "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 5,
+    "name": "Bóng chuyền da PU chuẩn thi đấu",
+    "sport": "Bóng chuyền",
+    "subCategory": "Bóng",
+    "price": 520000,
+    "brand": "Mikasa",
+    "material": "Da PU Microfiber",
+    "colors": [
+      "Vàng / Xanh",
+      "Trắng / Xanh / Đỏ"
+    ],
+    "sizes": [
+      "Size 5"
+    ],
+    "spec": "Độ nảy ổn định, êm tay khi chuyền",
+    "description": "Bề mặt êm giảm rát tay khi đỡ bóng, giữ form tốt.",
+    "img": "https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Gợi ý nổi bật",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 501,
+    "name": "Giày đá bóng NMS Maestri 1.0 TF - Light Purple/Orange",
+    "sport": "Bóng đá",
+    "subCategory": "Giày",
+    "price": 729000,
+    "brand": "Neymar Sport",
+    "material": "Da tổng hợp + Đế đinh TF",
+    "colors": [
+      "Light Purple / Orange"
+    ],
+    "sizes": [
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Giày đinh TF cho sân cỏ nhân tạo",
+    "description": "Giày đinh TF dành cho sân cỏ nhân tạo; phù hợp người chơi phong trào. Phân phối bởi Neymar Sport.",
+    "img": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Neymar Sport",
+    "expiredAt": ""
+  },
+  {
+    "id": 502,
+    "name": "Quả Bóng đá Động Lực hoa số 5 (CM 6.57)",
+    "sport": "Bóng đá",
+    "subCategory": "Bóng",
+    "price": 300000,
+    "brand": "Động Lực (Nam Việt Sport)",
+    "material": "Da PVC/PU + Ruột cao su",
+    "colors": [
+      "Trắng / Đỏ Đen"
+    ],
+    "sizes": [
+      "Size 5"
+    ],
+    "spec": "Bóng đá size 5, tập luyện & thi đấu",
+    "description": "Bóng đá size 5, dùng cho tập luyện và thi đấu phong trào. Phân phối bởi Nam Việt Sport.",
+    "img": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Nam Việt Sport",
+    "expiredAt": ""
+  },
+  {
+    "id": 503,
+    "name": "Bộ quần áo bóng đá CP Native",
+    "sport": "Bóng đá",
+    "subCategory": "Áo",
+    "price": 149000,
+    "brand": "Song Hân Sport",
+    "material": "Vải thể thao nhẹ, thoáng mát",
+    "colors": [
+      "Xanh Navy / Đỏ",
+      "Xanh Dương",
+      "Trắng"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "spec": "Vải nhẹ, thấm hút mồ hôi",
+    "description": "Vải nhẹ, thoáng mát, thấm hút mồ hôi; giá niêm yết tham khảo. Phân phối bởi Song Hân Sport.",
+    "img": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "Giá tốt",
+    "affiliateUrl": "",
+    "partnerName": "Song Hân Sport",
+    "expiredAt": ""
+  },
+  {
+    "id": 504,
+    "name": "Giày bóng rổ PUMA MB.06 Hills",
+    "sport": "Bóng rổ",
+    "subCategory": "Giày",
+    "price": 3150000,
+    "brand": "PUMA Việt Nam",
+    "material": "Mesh kỹ thuật + Đệm NITRO",
+    "colors": [
+      "Xám / Vàng",
+      "Đen / Trắng"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "spec": "Dòng giày bóng rổ chuyên dụng",
+    "description": "Dòng giày bóng rổ chuyên dụng; nên thử độ ôm và độ bám trước khi mua. Chính hãng PUMA Việt Nam.",
+    "img": "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "PUMA Việt Nam",
+    "expiredAt": ""
+  },
+  {
+    "id": 505,
+    "name": "Áo bóng rổ 2019 + 1 bộ - L / Đen",
+    "sport": "Bóng rổ",
+    "subCategory": "Áo",
+    "price": 150000,
+    "brand": "3ksportvn.com",
+    "material": "Vải lưới thể thao thoáng khí",
+    "colors": [
+      "Đen / Đỏ",
+      "Trắng / Đen"
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "spec": "Bộ áo quần thi đấu bóng rổ",
+    "description": "Bộ áo quần thi đấu bóng rổ, có lựa chọn màu và kích cỡ theo gian hàng. Phân phối bởi 3ksportvn.com.",
+    "img": "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "3ksportvn.com",
+    "expiredAt": ""
+  },
+  {
+    "id": 506,
+    "name": "Giày cầu lông Mira Matrix - Đen Cam",
+    "sport": "Cầu lông",
+    "subCategory": "Giày",
+    "price": 549000,
+    "brand": "Thái Hiền Sport",
+    "material": "Da PU + Đế cao su chống trượt",
+    "colors": [
+      "Đen / Cam"
+    ],
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Đế chuyên dụng, bám sân tốt",
+    "description": "Giày cầu lông đế chuyên dụng; ưu tiên độ bám và khả năng hỗ trợ di chuyển ngang. Phân phối bởi Thái Hiền Sport.",
+    "img": "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "Giá tốt",
+    "affiliateUrl": "",
+    "partnerName": "Thái Hiền Sport",
+    "expiredAt": ""
+  },
+  {
+    "id": 507,
+    "name": "Vợt cầu lông VNB V88",
+    "sport": "Cầu lông",
+    "subCategory": "Vợt",
+    "price": 638000,
+    "brand": "VNB Super Center",
+    "material": "Carbon Graphite",
+    "colors": [
+      "Đen / Xanh",
+      "Đen / Đỏ"
+    ],
+    "sizes": [
+      "4U G5"
+    ],
+    "spec": "Mẫu vợt phổ thông, dễ thuần",
+    "description": "Mẫu vợt phổ thông; cần kiểm tra trọng lượng và độ cứng thân vợt theo lối chơi. Phân phối bởi VNB Super Center.",
+    "img": "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "VNB Super Center",
+    "expiredAt": ""
+  },
+  {
+    "id": 508,
+    "name": "Áo cầu lông Yonex ESSENTIA 5",
+    "sport": "Cầu lông",
+    "subCategory": "Áo",
+    "price": 249000,
+    "brand": "Yonex (Covisport)",
+    "material": "Thun thể thao thoáng khí",
+    "colors": [
+      "Trắng",
+      "Navy"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "spec": "Áo thể thao chuyên dụng cầu lông",
+    "description": "Áo thể thao chuyên dụng cho cầu lông; có màu trắng và navy theo danh sách cửa hàng. Phân phối bởi Covisport.",
+    "img": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Covisport",
+    "expiredAt": ""
+  },
+  {
+    "id": 509,
+    "name": "Vợt Pickleball Wika Header Đen Chính Hãng",
+    "sport": "Pickleball",
+    "subCategory": "Vợt",
+    "price": 500000,
+    "brand": "Wika",
+    "material": "Sợi thủy tinh + Lõi tổ ong",
+    "colors": [
+      "Đen"
+    ],
+    "sizes": [
+      "Tiêu chuẩn"
+    ],
+    "spec": "Vợt pickleball phổ thông",
+    "description": "Vợt pickleball phổ thông; nên kiểm tra chất liệu mặt vợt, độ dày và trọng lượng.",
+    "img": "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "Giá tốt",
+    "affiliateUrl": "",
+    "partnerName": "Wika",
+    "expiredAt": ""
+  },
+  {
+    "id": 510,
+    "name": "Giày Pickleball/Tennis Jogarbola Panto",
+    "sport": "Pickleball",
+    "subCategory": "Giày",
+    "price": 880000,
+    "brand": "Jogarbola (Sportsviet)",
+    "material": "Mesh thoáng khí + Đế sân cứng",
+    "colors": [
+      "Đỏ Đô",
+      "Trắng / Xanh"
+    ],
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Giày cho các môn sân vợt",
+    "description": "Giày dành cho các môn sân vợt; chọn đế phù hợp mặt sân thi đấu. Phân phối bởi Sportsviet.",
+    "img": "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Sportsviet",
+    "expiredAt": ""
+  },
+  {
+    "id": 511,
+    "name": "Vợt Pickleball Jogarbola Solus Prime Metallic Edge",
+    "sport": "Pickleball",
+    "subCategory": "Vợt",
+    "price": 3900000,
+    "brand": "Jogarbola",
+    "material": "Carbon T700 + Viền Metallic",
+    "colors": [
+      "Đen / Xanh",
+      "Đen / Bạc"
+    ],
+    "sizes": [
+      "16mm Standard"
+    ],
+    "spec": "Mẫu vợt phân khúc cao cấp",
+    "description": "Mẫu vợt phân khúc cao hơn; có nhiều màu trong danh sách sản phẩm.",
+    "img": "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 512,
+    "name": "Vợt Tennis Head SPARK COMP 2025 (270g) | 235334",
+    "sport": "Tennis",
+    "subCategory": "Vợt",
+    "price": 1490000,
+    "brand": "Head (trangnguyen.vn)",
+    "material": "Composite + Graphite",
+    "colors": [
+      "Xanh Navy / Đen"
+    ],
+    "sizes": [
+      "270g (Grip 2)"
+    ],
+    "spec": "Trọng lượng nhẹ, dễ làm quen",
+    "description": "Vợt tennis 270g; trọng lượng tương đối nhẹ, có thể phù hợp người mới làm quen.",
+    "img": "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": true,
+    "dealLabel": "Gợi ý nổi bật",
+    "affiliateUrl": "",
+    "partnerName": "trangnguyen.vn",
+    "expiredAt": ""
+  },
+  {
+    "id": 513,
+    "name": "adidas Gamecourt 2 Men's Tennis Shoes",
+    "sport": "Tennis",
+    "subCategory": "Giày",
+    "price": 1540192,
+    "brand": "Adidas (Tienda Tennis)",
+    "material": "Open Mesh + Đế Adiwear",
+    "colors": [
+      "Đen / Trắng"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Giày tennis Adidas chuyên dụng",
+    "description": "Giày tennis Adidas; cần chọn đúng loại đế theo sân cứng hoặc sân đất nện. Phân phối bởi Tienda Tennis.",
+    "img": "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Tienda Tennis",
+    "expiredAt": ""
+  },
+  {
+    "id": 514,
+    "name": "Bóng chuyền Động Lực – mẫu bóng thi đấu",
+    "sport": "Bóng chuyền",
+    "subCategory": "Bóng",
+    "price": 165000,
+    "brand": "Động Lực (Tâm Sport)",
+    "material": "Da PU mềm",
+    "colors": [
+      "Trắng / Đỏ / Xanh"
+    ],
+    "sizes": [
+      "Size 5"
+    ],
+    "spec": "Giá tham khảo 155.000–170.000₫",
+    "description": "Có các mẫu bóng chuyền nam và nữ; kiểm tra mã sản phẩm và kích cỡ trước khi mua. Phân phối bởi Tâm Sport.",
+    "img": "https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "Tâm Sport",
+    "expiredAt": ""
+  },
+  {
+    "id": 515,
+    "name": "Bộ quần áo thi đấu bóng chuyền nữ Việt Nam",
+    "sport": "Bóng chuyền",
+    "subCategory": "Áo",
+    "price": 399000,
+    "brand": "Shop Thể Thao",
+    "material": "Thun thể thao co giãn",
+    "colors": [
+      "Tím",
+      "Đỏ",
+      "Xanh"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "spec": "Mẫu player, nhiều màu sắc",
+    "description": "Có các màu đỏ, tím và xanh; giá được niêm yết cho mẫu player.",
+    "img": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "",
+    "affiliateUrl": "",
+    "partnerName": "",
+    "expiredAt": ""
+  },
+  {
+    "id": 516,
+    "name": "Giày cầu lông/bóng chuyền Promax PR19002",
+    "sport": "Bóng chuyền",
+    "subCategory": "Giày",
+    "price": 389000,
+    "brand": "Promax (Sportsviet)",
+    "material": "Mesh + Đế cao su bám sàn",
+    "colors": [
+      "Xanh Dương / Vàng"
+    ],
+    "sizes": [
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "spec": "Giày thể thao trong nhà đa năng",
+    "description": "Mẫu giày dùng cho các môn thể thao trong nhà; kiểm tra độ bám và độ ổn định khi bật nhảy. Phân phối bởi Sportsviet.",
+    "img": "https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=900&q=80",
+    "featuredDeal": false,
+    "dealLabel": "Giá tốt",
+    "affiliateUrl": "",
+    "partnerName": "Sportsviet",
+    "expiredAt": ""
+  }
+]

@@ -6,40 +6,53 @@
 
 const TEAMUP_CONFIG = {
   SITE_URL: 'https://huy20774.github.io/TeamUp/',
-  API_BASE_URL: '', // Điền URL Cloudflare Worker ở Bước 2 (vd: 'https://teamup-api.huy20774.workers.dev')
-  VERSION: '1.0-step1',
+  API_BASE_URL: 'https://team-up-api.huy20774.workers.dev',
+  HOST_TOKENS_KEY: 'teamup_host_tokens',
+  MEMBER_TOKENS_KEY: 'teamup_member_tokens',
+  VERSION: '2.0-worker',
 };
 
-const STORAGE_KEYS = {
-  DARK_MODE: 'teamup_dark_mode',
-  ACCOUNTS: 'teamup_accounts_v2',
-  SESSION: 'teamup_session_v2',
-  MATCHES: 'teamup_matches_v2',
-  REVIEWS: 'teamup_reviews_v2',
-  REPORTS: 'teamup_reports_v2',
-  TOURNAMENT_REGS: 'teamup_tournament_regs_v2',
-  CART: 'teamup_cart_v2',
-  ORDERS: 'teamup_orders_v2',
-  DEAL_DISMISS_PREFIX: 'teamup_deal_dismiss_',
+const VN_PHONE_REGEX = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
+
+const SKILL_LABELS = {
+  all: 'Mọi trình độ',
+  beginner: 'Mới chơi',
+  intermediate: 'Trung bình',
+  advanced: 'Khá / Giỏi',
+};
+
+const STATUS_LABELS = {
+  open: 'Đang mở',
+  full: 'Đã đủ',
+  done: 'Đã xong',
+  cancelled: 'Đã hủy',
 };
 
 const SPORTS_META = [
-  { name: 'Bóng đá', icon: 'fa-futbol', color: 'from-emerald-600 to-teal-700', tag: 'Sân 5 / 7 / 11' },
-  { name: 'Cầu lông', icon: 'fa-feather', color: 'from-sky-600 to-indigo-700', tag: 'Đơn / Đôi' },
-  { name: 'Bóng rổ', icon: 'fa-basketball', color: 'from-orange-500 to-rose-600', tag: '3x3 / 5x5' },
-  { name: 'Bóng chuyền', icon: 'fa-volleyball', color: 'from-amber-500 to-orange-600', tag: 'Trong nhà / Bãi' },
-  { name: 'Tennis', icon: 'fa-baseball', color: 'from-indigo-600 to-purple-700', tag: 'Đơn / Đôi' },
-  { name: 'Pickleball', icon: 'fa-table-tennis-paddle-ball', color: 'from-pink-600 to-brandNavy', tag: 'Sân chuẩn' },
+  { code: 'football', name: 'Bóng đá', icon: 'fa-futbol', color: 'from-emerald-600 to-teal-700', tag: 'Sân 5 / 7 / 11' },
+  { code: 'basketball', name: 'Bóng rổ', icon: 'fa-basketball', color: 'from-orange-500 to-rose-600', tag: '3x3 / 5x5' },
+  { code: 'badminton', name: 'Cầu lông', icon: 'fa-feather', color: 'from-sky-600 to-indigo-700', tag: 'Đơn / Đôi' },
+  { code: 'pickleball', name: 'Pickleball', icon: 'fa-table-tennis-paddle-ball', color: 'from-pink-600 to-brandNavy', tag: 'Sân chuẩn' },
+  { code: 'tennis', name: 'Tennis (Quần vợt)', icon: 'fa-baseball', color: 'from-indigo-600 to-purple-700', tag: 'Đơn / Đôi' },
+  { code: 'swimming', name: 'Bơi lội', icon: 'fa-person-swimming', color: 'from-cyan-600 to-blue-700', tag: 'Hồ 25m / 50m' },
 ];
 
 const SIX_STEPS = [
-  { num: '01', title: 'Chọn môn yêu thích', desc: 'Bóng đá, Cầu lông, Bóng rổ, Bóng chuyền, Tennis hoặc Pickleball.', icon: 'fa-bullseye', actionTab: 'home' },
+  { num: '01', title: 'Chọn môn yêu thích', desc: 'Bóng đá, Bóng rổ, Cầu lông, Pickleball, Tennis (Quần vợt) hoặc Bơi lội.', icon: 'fa-bullseye', actionTab: 'home' },
   { num: '02', title: 'Lọc theo khu vực & trình độ', desc: 'Tìm đúng nhóm cùng năng lực để trận đấu vui vẻ, cân bằng.', icon: 'fa-sliders', actionTab: 'dashboard' },
-  { num: '03', title: 'Xem giá sân minh bạch', desc: 'Tham khảo 18 sân kèm SĐT liên hệ đặt sân và bản đồ radar.', icon: 'fa-location-dot', actionTab: 'venues' },
-  { num: '04', title: 'Đăng ký suất chơi nhanh', desc: 'Giữ chỗ ngay, trao đổi nội quy trong khung chat phòng chơi.', icon: 'fa-bolt', actionTab: 'dashboard' },
-  { num: '05', title: 'Chia sẻ 1 link vào Zalo', desc: 'Copy link buổi chơi kèm ảnh preview rõ ràng để rủ bạn bè.', icon: 'fa-share-nodes', actionTab: 'dashboard' },
-  { num: '06', title: 'Đánh giá & nâng uy tín', desc: 'Chấm điểm sau buổi chơi để giữ cộng đồng văn minh, hạn chế hủy sát giờ.', icon: 'fa-shield-heart', actionTab: 'profile' },
+  { num: '03', title: 'Tra cứu sân & định vị', desc: 'Tìm sân theo môn/quận, xem thông tin liên hệ và chỉ đường Google Maps.', icon: 'fa-location-dot', actionTab: 'venues' },
+  { num: '04', title: 'Đăng ký suất & chat nội bộ', desc: 'Giữ chỗ ngay, trao đổi trực tiếp trong phòng chat dành riêng cho thành viên.', icon: 'fa-bolt', actionTab: 'dashboard' },
+  { num: '05', title: 'Chia đội cân trình & mời Zalo', desc: 'Chia đội/cặp cân trình độ và copy lời mời kèm link vào nhóm Zalo.', icon: 'fa-share-nodes', actionTab: 'dashboard' },
+  { num: '06', title: 'Quản lý trạng thái nhóm', desc: 'Theo dõi nhóm Đang mở / Đã đủ / Đã hoàn thành / Đã hủy minh bạch.', icon: 'fa-shield-heart', actionTab: 'dashboard' },
 ];
+
+// Ánh xạ trình độ cũ (nếu form hồ sơ còn label tiếng Việt) sang mã Worker
+const LEGACY_SKILL_TO_CODE = {
+  'Mọi trình độ': 'all',
+  'Mới chơi / Giao lưu': 'beginner',
+  'Trung bình / Phong trào': 'intermediate',
+  'Khá / Cạnh tranh': 'advanced',
+};
 
 const DEFAULT_DEMO_MATCHES = [
   {
@@ -263,8 +276,38 @@ function formatDateTime(iso) {
   });
 }
 
-function getSportMeta(sportName) {
-  return SPORTS_META.find((s) => s.name === sportName) || SPORTS_META[0];
+function getSportMeta(sportKey) {
+  const key = String(sportKey || '').trim();
+  return (
+    SPORTS_META.find((s) => s.code === key || s.name === key) ||
+    (key === 'Tennis' ? SPORTS_META.find((s) => s.code === 'tennis') : null) ||
+    SPORTS_META[0]
+  );
+}
+
+function sportLabel(key) {
+  return getSportMeta(key)?.name || String(key || '');
+}
+
+function skillLabel(key) {
+  return SKILL_LABELS[key] || key || 'Mọi trình độ';
+}
+
+function toSkillCode(value) {
+  if (SKILL_LABELS[value]) return value;
+  return LEGACY_SKILL_TO_CODE[value] || 'intermediate';
+}
+
+function normalizeVnPhone(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.startsWith('84') && digits.length === 11) digits = '0' + digits.slice(2);
+  return digits;
+}
+
+function toIsoWithVnOffset(localValue) {
+  if (!localValue) return '';
+  const base = localValue.length === 16 ? `${localValue}:00` : localValue;
+  return `${base}+07:00`;
 }
 
 function showToast(message, type = 'success') {

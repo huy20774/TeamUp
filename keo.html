@@ -9,7 +9,7 @@
   <meta property="og:url" content="https://huy20774.github.io/TeamUp/keo.html" />
   <meta property="og:title" content="TeamUP — Ghép đội thể thao nhanh gọn" />
   <meta property="og:description" content="Tìm đồng đội bóng đá, cầu lông, bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
-  <link rel="stylesheet" href="./keo.css" />
+  <link rel="stylesheet" href="./keo.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -47,7 +47,7 @@
         </label>
 
         <label class="field">
-          <span>Khu vực / Quận (TP.HCM)</span>
+          <span>Khu vực / Quận</span>
           <select id="filterArea"></select>
         </label>
 
@@ -68,9 +68,9 @@
             <option value="today">Hôm nay</option>
             <option value="tomorrow">Ngày mai</option>
             <option value="weekend">Cuối tuần</option>
-            <option value="morning">Buổi sáng (&lt; 12:00)</option>
-            <option value="afternoon">Buổi chiều (12:00 – 17:29)</option>
-            <option value="evening">Buổi tối (≥ 17:30)</option>
+            <option value="morning">Buổi sáng</option>
+            <option value="afternoon">Buổi chiều</option>
+            <option value="evening">Buổi tối</option>
           </select>
         </label>
 
@@ -139,7 +139,7 @@
 
         <div class="form-row-2">
           <label class="field">
-            <span>Quận / Huyện (TP.HCM) *</span>
+            <span>Quận / Huyện *</span>
             <select id="cArea" required></select>
           </label>
           <label class="field">
@@ -150,28 +150,30 @@
 
         <div class="field autocomplete-wrap">
           <div class="field-label-row">
-            <span>Sân / Địa chỉ cụ thể *</span>
+            <span>Sân thể thao *</span>
             <a id="cSearchMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="mini-link">Tìm trên Google Maps ↗</a>
           </div>
-          <input type="text" id="cLocation" required maxlength="240" autocomplete="off" placeholder="Gõ tên sân để hiện gợi ý địa chỉ (VD: Sân cầu lông...)" />
+          <input type="text" id="cLocation" required maxlength="240" autocomplete="off" placeholder="Gõ tên sân thể thao để chọn từ gợi ý..." />
           <div id="locationSuggestions" class="autocomplete-menu hidden" role="listbox"></div>
           <div id="locationGeoStatus" class="field-hint"></div>
+          <input type="hidden" id="cVenueName" />
+          <input type="hidden" id="cVenueAddr" />
           <input type="hidden" id="cLat" />
           <input type="hidden" id="cLng" />
         </div>
 
         <label class="field">
-          <span>Link Google Maps (tùy chọn — dán nếu sân nhỏ chưa hiện gợi ý)</span>
+          <span>Link Google Maps</span>
           <input type="url" id="cMapsUrl" maxlength="500" placeholder="VD: https://maps.app.goo.gl/..." />
         </label>
 
         <div class="form-row-2">
           <label class="field">
-            <span>Số người tối đa * (tính cả trưởng nhóm)</span>
+            <span>Số người tối đa *</span>
             <input type="number" id="cMaxPlayers" required min="2" max="100" value="8" />
           </label>
           <label class="field">
-            <span>Phí / người (VNĐ)</span>
+            <span>Phí / người</span>
             <input type="number" id="cFee" min="0" max="10000000" step="1000" value="0" />
           </label>
         </div>
@@ -182,14 +184,14 @@
         </label>
 
         <div class="form-section-box">
-          <div class="form-section-title">Thông tin trưởng nhóm (tự động chiếm 1 slot)</div>
+          <div class="form-section-title">Thông tin trưởng nhóm</div>
           <div class="form-row-2">
             <label class="field">
               <span>Tên trưởng nhóm *</span>
               <input type="text" id="cHostName" required maxlength="80" placeholder="VD: Nguyễn Văn A" />
             </label>
             <label class="field">
-              <span>Số điện thoại * (10 số VN)</span>
+              <span>Số điện thoại *</span>
               <input type="tel" id="cHostContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" />
               <div id="cHostPhoneHint" class="field-hint"></div>
             </label>
@@ -214,7 +216,7 @@
 
         <div class="modal-footer-actions">
           <button type="button" class="btn btn-ghost" id="btnCancelCreate">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Tạo nhóm &amp; Giữ 1 slot</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Tạo nhóm</button>
         </div>
       </form>
     </div>
@@ -232,28 +234,8 @@
     </div>
   </div>
 
-  <!-- Modal Lưu mã trưởng nhóm -->
-  <div id="hostSuccessModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hostSuccessTitle">
-    <div class="modal-backdrop" data-close="hostSuccessModal"></div>
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="hostSuccessTitle">Đã tạo nhóm thành công</h2>
-        <button type="button" class="icon-btn" id="btnCloseHostSuccess" aria-label="Đóng">×</button>
-      </div>
-      <div class="modal-body form-stack">
-        <p>Bạn đã tự động giữ <strong>1 slot trưởng nhóm</strong>. Mã quản lý đã được lưu trên trình duyệt này — hãy sao lưu lại nếu cần đổi trạng thái hoặc chat từ máy khác:</p>
-        <div class="token-box" id="hostTokenDisplay"></div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-secondary" id="btnCopyCreatedToken">Sao chép mã trưởng nhóm</button>
-          <button type="button" class="btn btn-ghost" id="btnCopyCreatedLink">Sao chép link nhóm</button>
-        </div>
-        <button type="button" class="btn btn-primary" id="btnOpenCreatedMatch">Xem nhóm vừa tạo</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./keo.js"></script>
+  <script src="./keo.js?v=3"></script>
 </body>
 </html>

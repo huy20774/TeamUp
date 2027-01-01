@@ -55,11 +55,51 @@ const STATUS_LABELS = {
 
 const VN_PHONE_REGEX = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
 
+// Lọc 2 lớp chỉ nhận sân thể thao
+const ALLOWED_LEISURE_VALUES = new Set([
+  'pitch',
+  'sports_centre',
+  'stadium',
+  'sports_hall',
+  'swimming_pool',
+  'fitness_centre',
+  'track',
+  'ice_rink',
+  'tennis_court',
+]);
+
+const BLOCKED_OSM_VALUES = new Set([
+  'hospital',
+  'clinic',
+  'doctors',
+  'pharmacy',
+  'dentist',
+  'school',
+  'university',
+  'college',
+  'kindergarten',
+  'restaurant',
+  'cafe',
+  'bar',
+  'pub',
+  'fast_food',
+  'bank',
+  'atm',
+  'hotel',
+  'motel',
+  'fuel',
+  'parking',
+  'supermarket',
+  'marketplace',
+  'place_of_worship',
+]);
+
+const SPORTS_NAME_REGEX = /(sân|cầu lông|bóng đá|futsal|tennis|pickleball|bóng rổ|bóng chuyền|hồ bơi|bể bơi|nhà thi đấu|tdtt|badminton|football|soccer|stadium|arena|sports?|fitness|gym|swimming|pool|club|clb)/i;
+
 const state = {
   matches: [],
   currentDetail: null,
   lastDraftText: '',
-  createdInfo: null,
   toastTimer: null,
   geoTimer: null,
   geoController: null,
@@ -98,6 +138,8 @@ const els = {
   cSearchMapsLink: document.getElementById('cSearchMapsLink'),
   locationSuggestions: document.getElementById('locationSuggestions'),
   locationGeoStatus: document.getElementById('locationGeoStatus'),
+  cVenueName: document.getElementById('cVenueName'),
+  cVenueAddr: document.getElementById('cVenueAddr'),
   cLat: document.getElementById('cLat'),
   cLng: document.getElementById('cLng'),
   cMapsUrl: document.getElementById('cMapsUrl'),
@@ -113,12 +155,6 @@ const els = {
   detailModalTitle: document.getElementById('detailModalTitle'),
   detailContent: document.getElementById('detailContent'),
   btnCloseDetail: document.getElementById('btnCloseDetail'),
-  hostSuccessModal: document.getElementById('hostSuccessModal'),
-  btnCloseHostSuccess: document.getElementById('btnCloseHostSuccess'),
-  hostTokenDisplay: document.getElementById('hostTokenDisplay'),
-  btnCopyCreatedToken: document.getElementById('btnCopyCreatedToken'),
-  btnCopyCreatedLink: document.getElementById('btnCopyCreatedLink'),
-  btnOpenCreatedMatch: document.getElementById('btnOpenCreatedMatch'),
   toast: document.getElementById('toast'),
 };
 
@@ -194,7 +230,20 @@ function getDefaultDateTimeLocal() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
 }
 
-// --- SĐT Việt Nam (10 số chuẩn nhà mạng) ---
+function splitVenueDisplay(match) {
+  const venueName = String(match.venue_name || '').trim();
+  const location = String(match.location || '').trim();
+  if (venueName) {
+    return { name: venueName, address: location };
+  }
+  if (location.includes(' — ')) {
+    const idx = location.indexOf(' — ');
+    return { name: location.slice(0, idx).trim(), address: location.slice(idx + 3).trim() };
+  }
+  return { name: '', address: location };
+}
+
+// --- SĐT Việt Nam: chỉ hiện ✓ / ✕ ---
 function sanitizePhoneInput(inputEl) {
   let digits = inputEl.value.replace(/\D/g, '');
   if (digits.startsWith('84') && digits.length === 11) {
@@ -216,19 +265,6 @@ function normalizeVnPhone(raw) {
   return digits;
 }
 
-function getVnCarrier(phone) {
-  if (!VN_PHONE_REGEX.test(phone)) return '';
-  const p3 = phone.slice(0, 3);
-  if (/^(03[2-9]|086|09[6-8])$/.test(p3)) return 'Viettel';
-  if (/^(07[06-9]|089|090|093)$/.test(p3)) return 'MobiFone';
-  if (/^(08[1-5]|088|091|094)$/.test(p3)) return 'VinaPhone';
-  if (/^(05[268]|092)$/.test(p3)) return 'Vietnamobile';
-  if (/^(059|099)$/.test(p3)) return 'Gmobile';
-  if (p3 === '087') return 'iTelecom';
-  if (p3 === '055') return 'Wintel';
-  return 'Di động VN';
-}
-
 function updatePhoneHint(inputEl, hintEl) {
   const digits = sanitizePhoneInput(inputEl);
   if (!digits) {
@@ -237,18 +273,15 @@ function updatePhoneHint(inputEl, hintEl) {
     return;
   }
   if (VN_PHONE_REGEX.test(digits)) {
-    hintEl.textContent = `✓ SĐT hợp lệ (${getVnCarrier(digits)})`;
+    hintEl.textContent = '✓ SĐT hợp lệ';
     hintEl.className = 'field-hint ok';
-  } else if (digits.length < 10) {
-    hintEl.textContent = `Cần đủ 10 số (${digits.length}/10)`;
-    hintEl.className = 'field-hint err';
   } else {
-    hintEl.textContent = 'Đầu số không thuộc nhà mạng di động Việt Nam (VD: 0912345678)';
+    hintEl.textContent = '✕ SĐT không hợp lệ';
     hintEl.className = 'field-hint err';
   }
 }
 
-// --- Google Maps & Photon Autocomplete ---
+// --- Google Maps & Photon Autocomplete (lọc 2 lớp sân thể thao) ---
 function isSafeMapsUrl(raw) {
   if (!raw) return true;
   try {
@@ -288,17 +321,19 @@ function getGoogleMapsDirectionsUrl(match) {
   if (match.maps_url && isSafeMapsUrl(match.maps_url)) {
     return match.maps_url;
   }
-  const q = encodeURIComponent(`${match.location}, ${match.area}, TP. Hồ Chí Minh`);
-  return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const v = splitVenueDisplay(match);
+  const queryParts = [v.name, v.address, match.area, 'TP. Hồ Chí Minh'].filter(Boolean);
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryParts.join(', '))}`;
 }
 
 function updateSearchMapsShortcut() {
   const parts = [els.cLocation.value.trim(), els.cArea.value.trim(), 'TP. Hồ Chí Minh'].filter(Boolean);
-  const q = encodeURIComponent(parts.join(', '));
-  els.cSearchMapsLink.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  els.cSearchMapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`;
 }
 
 function clearSelectedLocation() {
+  els.cVenueName.value = '';
+  els.cVenueAddr.value = '';
   els.cLat.value = '';
   els.cLng.value = '';
   els.locationGeoStatus.innerHTML = '';
@@ -310,21 +345,36 @@ function hideLocationSuggestions() {
   els.locationSuggestions.innerHTML = '';
 }
 
+function isSportsVenueFeature(feature) {
+  const p = feature?.properties || {};
+  const osmKey = String(p.osm_key || '').toLowerCase();
+  const osmValue = String(p.osm_value || '').toLowerCase();
+  const name = String(p.name || '').trim();
+
+  if (osmKey === 'highway' || BLOCKED_OSM_VALUES.has(osmValue)) {
+    return false;
+  }
+  if (osmKey === 'sport') return true;
+  if (osmKey === 'leisure' && ALLOWED_LEISURE_VALUES.has(osmValue)) return true;
+  if (name && SPORTS_NAME_REGEX.test(name)) return true;
+  return false;
+}
+
 function formatPhotonFeature(feature) {
   const p = feature.properties || {};
-  const name = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || 'Địa điểm';
+  const name = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || 'Sân thể thao';
   const addrParts = [
     p.housenumber && p.street ? `${p.housenumber} ${p.street}` : p.street,
     p.suburb || p.district,
     p.city || p.county || p.state,
   ].filter((x, idx, arr) => x && x !== name && arr.indexOf(x) === idx);
+  const address = addrParts.join(', ');
   return {
     name,
-    address: addrParts.join(', '),
-    fullLabel: addrParts.length ? `${name} — ${addrParts.join(', ')}` : name,
+    address,
     lng: feature.geometry?.coordinates?.[0],
     lat: feature.geometry?.coordinates?.[1],
-    rawText: `${name} ${addrParts.join(' ')}`,
+    rawText: `${name} ${address}`,
   };
 }
 
@@ -349,13 +399,14 @@ async function fetchLocationSuggestions(query) {
       : query;
 
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchQuery)}&lat=10.7769&lon=106.7009&limit=7`;
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchQuery)}&lat=10.7769&lon=106.7009&limit=15`;
     const res = await fetch(url, { signal: els.geoController.signal });
     if (!res.ok) throw new Error('geo');
     const data = await res.json();
     const features = Array.isArray(data.features) ? data.features : [];
     const sorted = features
       .filter((f) => Number.isFinite(f.geometry?.coordinates?.[0]) && Number.isFinite(f.geometry?.coordinates?.[1]))
+      .filter(isSportsVenueFeature)
       .sort((a, b) => {
         const aVn = a.properties?.countrycode === 'VN' ? 0 : 1;
         const bVn = b.properties?.countrycode === 'VN' ? 0 : 1;
@@ -365,7 +416,7 @@ async function fetchLocationSuggestions(query) {
 
     if (!sorted.length) {
       els.locationSuggestions.innerHTML =
-        '<div class="autocomplete-empty">Chưa thấy gợi ý sân này — bạn cứ nhập tên sân hoặc bấm "Tìm trên Google Maps ↗" rồi dán link.</div>';
+        '<div class="autocomplete-empty">Không tìm thấy sân thể thao phù hợp. Hãy thử gõ thêm từ khóa như "sân cầu lông", "sân bóng đá", "hồ bơi"...</div>';
       els.locationSuggestions.classList.remove('hidden');
       return;
     }
@@ -389,7 +440,7 @@ async function fetchLocationSuggestions(query) {
   }
 }
 
-// --- Storage helpers ---
+// --- Storage helpers (giữ phiên test trong lúc chưa gắn Auth) ---
 function readMapStorage(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -448,13 +499,15 @@ function getMatchShareUrl(matchId) {
 }
 
 function buildShareMessage(match) {
+  const v = splitVenueDisplay(match);
+  const place = v.name ? `${v.name} — ${v.address}` : v.address;
   return [
     `[TeamUP] ${match.title}`,
     `Môn: ${sportLabel(match.sport)} | Trình độ: ${skillLabel(match.skill_level)}`,
     `Thời gian: ${formatDateTime(match.start_time)}`,
-    `Địa điểm: ${match.location} (${match.area})`,
+    `Địa điểm: ${place} (${match.area})`,
     `Bản đồ: ${getGoogleMapsDirectionsUrl(match)}`,
-    `Phí: ${formatMoney(match.fee)} | Còn ${match.slots_left}/${match.max_players} slot`,
+    `Phí: ${formatMoney(match.fee)} | Slot: ${match.player_count}/${match.max_players}`,
     `Tham gia nhóm: ${getMatchShareUrl(match.id)}`,
   ].join('\n');
 }
@@ -501,7 +554,7 @@ function closeAllContactMenus() {
 }
 
 function updateBodyScroll() {
-  const anyOpen = [els.createModal, els.detailModal, els.hostSuccessModal].some(
+  const anyOpen = [els.createModal, els.detailModal].some(
     (m) => !m.classList.contains('hidden')
   );
   document.body.classList.toggle('modal-open', anyOpen);
@@ -573,7 +626,7 @@ async function apiRequest(path, options = {}) {
 
 // --- Lọc & Hiển thị danh sách nhóm ---
 function populateDistrictSelects() {
-  const filterOpts = ['<option value="">Tất cả quận/huyện TP.HCM</option>']
+  const filterOpts = ['<option value="">Tất cả quận/huyện</option>']
     .concat(HCMC_DISTRICTS.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`))
     .join('');
   els.filterArea.innerHTML = filterOpts;
@@ -638,6 +691,7 @@ function renderMatches() {
       const pct = m.max_players > 0 ? Math.min(100, Math.round((m.player_count / m.max_players) * 100)) : 0;
       const isHost = Boolean(getHostToken(m.id));
       const mapsHref = getGoogleMapsDirectionsUrl(m);
+      const v = splitVenueDisplay(m);
       return `
         <article class="match-card">
           <div class="card-top">
@@ -653,18 +707,21 @@ function renderMatches() {
           <div class="card-meta">
             <div><strong>Giờ:</strong> ${escapeHtml(formatDateTime(m.start_time))}</div>
             <div><strong>Khu vực:</strong> ${escapeHtml(m.area)}</div>
-            <div><strong>Địa điểm:</strong> ${escapeHtml(m.location)}</div>
+            <div class="venue-block">
+              ${v.name ? `<span class="venue-name">${escapeHtml(v.name)}</span>` : ''}
+              <span class="venue-addr">${escapeHtml(v.address)}</span>
+            </div>
             <div><strong>Phí:</strong> ${escapeHtml(formatMoney(m.fee))}</div>
           </div>
 
           <div class="slot-bar-wrap">
             <div class="slot-bar"><div class="slot-fill" style="width:${pct}%"></div></div>
-            <span class="slot-label">${m.player_count}/${m.max_players} (còn ${m.slots_left})</span>
+            <span class="slot-label">${m.player_count}/${m.max_players}</span>
           </div>
 
           <div class="card-actions">
             <button type="button" class="btn btn-primary btn-sm" data-action="view" data-id="${m.id}">
-              ${m.status === 'open' && m.slots_left > 0 ? 'Xem & Tham gia' : 'Xem chi tiết'}
+              ${m.status === 'open' && m.slots_left > 0 ? 'Tham gia' : 'Xem chi tiết'}
             </button>
             <a class="btn btn-maps btn-sm" href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">Chỉ đường</a>
             <button type="button" class="btn btn-ghost btn-sm" data-action="copy-link" data-id="${m.id}">Sao chép link</button>
@@ -699,9 +756,9 @@ async function loadMatches({ silent = false } = {}) {
 }
 
 // --- Chi tiết nhóm & Liên hệ phân quyền ---
-function renderParticipantItem(p, isViewerHost) {
+function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
   let contactHtml = '';
-  if (p.can_contact && p.contact) {
+  if (p.can_contact && p.contact && isViewerParticipant) {
     const phone = normalizeVnPhone(p.contact);
     contactHtml = `
       <div class="contact-dropdown">
@@ -715,6 +772,8 @@ function renderParticipantItem(p, isViewerHost) {
         </div>
       </div>
     `;
+  } else if (!p.is_self && !isViewerParticipant && p.is_host) {
+    contactHtml = '<span class="privacy-tag">Tham gia để liên hệ</span>';
   } else if (!p.is_self && !p.is_host && !isViewerHost) {
     contactHtml = '<span class="privacy-tag">Chỉ trưởng nhóm liên hệ</span>';
   }
@@ -743,35 +802,39 @@ function renderParticipantItem(p, isViewerHost) {
   `;
 }
 
+function buildDraftOptions(match, count) {
+  const opts = [];
+  if (match.sport === 'badminton') {
+    opts.push('<option value="pairs">Cặp đôi</option>');
+  }
+  if (count >= 4) {
+    opts.push('<option value="2">2 đội</option>');
+  }
+  if (count >= 6) {
+    opts.push('<option value="3">3 đội</option>');
+  }
+  if (count >= 8) {
+    opts.push('<option value="4">4 đội</option>');
+  }
+  return opts.join('');
+}
+
 function renderDetailModal(detail) {
   const { match, participants, viewer } = detail;
   const isViewerHost = Boolean(viewer?.is_host);
   const isParticipant = Boolean(viewer?.is_participant);
   const canJoin = match.status === 'open' && match.slots_left > 0 && !isParticipant;
   const mapsHref = getGoogleMapsDirectionsUrl(match);
+  const v = splitVenueDisplay(match);
 
   els.detailModalTitle.textContent = match.title;
 
   const participantHtml = participants.length
-    ? participants.map((p) => renderParticipantItem(p, isViewerHost)).join('')
+    ? participants.map((p) => renderParticipantItem(p, isViewerHost, isParticipant)).join('')
     : '<p class="stats-text">Chưa có thành viên tham gia.</p>';
 
-  const draftOptions =
-    match.sport === 'badminton'
-      ? `
-        <option value="pairs">Cặp đôi (2 người / cặp)</option>
-        <option value="2">2 đội</option>
-        <option value="3">3 đội</option>
-        <option value="4">4 đội</option>
-      `
-      : `
-        <option value="2">2 đội</option>
-        <option value="3">3 đội</option>
-        <option value="4">4 đội</option>
-      `;
-
   const joinSectionHtml = isParticipant
-    ? `<div class="detail-section"><div class="banner" style="background:var(--ok-bg); color:var(--ok-text); border-color:#bde7cf; margin-bottom:0;">Bạn đã có mặt trong danh sách nhóm này${isViewerHost ? ' (Trưởng nhóm)' : ''}.</div></div>`
+    ? `<div class="detail-section"><div class="banner" style="background:var(--ok-bg); color:var(--ok-text); border-color:#bde7cf; margin-bottom:0;">Bạn đã tham gia nhóm này${isViewerHost ? ' · Trưởng nhóm' : ''}.</div></div>`
     : canJoin
       ? `
         <div class="detail-section">
@@ -783,7 +846,7 @@ function renderDetailModal(detail) {
                 <input type="text" id="jName" required maxlength="80" placeholder="VD: Nguyễn Văn A" />
               </label>
               <label class="field">
-                <span>Số điện thoại * (10 số VN)</span>
+                <span>Số điện thoại *</span>
                 <input type="tel" id="jContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" />
                 <div id="jPhoneHint" class="field-hint"></div>
               </label>
@@ -798,7 +861,7 @@ function renderDetailModal(detail) {
                 </select>
               </label>
               <label class="field">
-                <span>Ghi chú (không bắt buộc)</span>
+                <span>Ghi chú</span>
                 <input type="text" id="jNote" maxlength="300" placeholder="VD: Có sẵn cầu, về sớm 20h..." />
               </label>
             </div>
@@ -811,7 +874,7 @@ function renderDetailModal(detail) {
       `
       : `
         <div class="detail-section">
-          <div class="banner" style="margin-bottom:0;">Nhóm đang ở trạng thái <strong>${escapeHtml(statusLabel(match.status))}</strong> (${match.player_count}/${match.max_players} người) nên không nhận thêm slot.</div>
+          <div class="banner" style="margin-bottom:0;">Nhóm đang ở trạng thái <strong>${escapeHtml(statusLabel(match.status))}</strong> (${match.player_count}/${match.max_players}) nên không nhận thêm thành viên.</div>
         </div>
       `;
 
@@ -820,7 +883,7 @@ function renderDetailModal(detail) {
       <div class="detail-section">
         <h3>Phòng chat nhóm (${detail.message_count || 0} tin)</h3>
         <div class="chat-box" id="chatBox">
-          <div class="chat-note">Chỉ hỗ trợ tin nhắn chữ (tối đa 500 ký tự) — không gửi ảnh hoặc tệp. Tự động cập nhật mỗi 5 giây.</div>
+          <div class="chat-note">Chỉ nhận tin nhắn chữ, tối đa 500 ký tự.</div>
           <div class="chat-messages" id="chatMessages">
             <div class="chat-empty">Đang tải tin nhắn...</div>
           </div>
@@ -829,7 +892,7 @@ function renderDetailModal(detail) {
               ? '<div class="chat-note">Nhóm đã hủy nên phòng chat đã khóa gửi tin mới.</div>'
               : `
                 <form id="chatForm" class="chat-form" novalidate>
-                  <textarea id="chatInput" rows="1" maxlength="500" placeholder="Nhắn với cả nhóm (VD: mấy giờ có mặt ở sân?)..."></textarea>
+                  <textarea id="chatInput" rows="1" maxlength="500" placeholder="Nhắn với cả nhóm..."></textarea>
                   <button type="submit" class="btn btn-primary btn-sm" id="btnSendChat">Gửi</button>
                 </form>
               `
@@ -841,13 +904,26 @@ function renderDetailModal(detail) {
     : `
       <div class="detail-section">
         <h3>Phòng chat nhóm</h3>
-        <div class="detail-note" style="margin:0;">Chỉ thành viên đã tham gia nhóm mới xem và nhắn tin trong phòng chat nội bộ. Hãy tham gia nhóm (hoặc nhập mã bên dưới nếu đã tham gia ở máy khác).</div>
+        <div class="detail-note" style="margin:0;">Tham gia nhóm để xem và nhắn tin trong phòng chat nội bộ.</div>
       </div>
     `;
 
-  const draftSectionHtml =
-    participants.length >= 2
+  const draftOptions = buildDraftOptions(match, participants.length);
+  const draftSectionHtml = !isParticipant
+    ? `
+      <div class="detail-section">
+        <h3>Chia đội cân trình nhanh</h3>
+        <div class="detail-note" style="margin:0;">Tham gia nhóm để xem và sử dụng chia đội cân trình.</div>
+      </div>
+    `
+    : !draftOptions
       ? `
+        <div class="detail-section">
+          <h3>Chia đội cân trình nhanh</h3>
+          <div class="detail-note" style="margin:0;">Cần tối thiểu 4 thành viên để chia đội.</div>
+        </div>
+      `
+      : `
         <div class="detail-section">
           <h3>Chia đội cân trình nhanh</h3>
           <div class="team-controls">
@@ -857,43 +933,26 @@ function renderDetailModal(detail) {
           </div>
           <div id="draftResult" class="teams-grid"></div>
         </div>
-      `
-      : '';
+      `;
 
   const hostSectionHtml = isViewerHost
     ? `
       <div class="detail-section host-panel">
         <h3>Quản lý nhóm</h3>
-        <div class="team-controls">
-          <select id="hostStatusSelect">
+        <div class="host-actions-row">
+          <select id="hostStatusSelect" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); font:inherit; background:#fff;">
             <option value="open" ${match.status === 'open' ? 'selected' : ''}>Đang mở</option>
             <option value="full" ${match.status === 'full' ? 'selected' : ''}>Đã đủ</option>
             <option value="done" ${match.status === 'done' ? 'selected' : ''}>Đã hoàn thành</option>
             <option value="cancelled" ${match.status === 'cancelled' ? 'selected' : ''}>Đã hủy</option>
           </select>
           <button type="button" class="btn btn-secondary btn-sm" data-action="update-status">Cập nhật trạng thái</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="copy-host-token">Sao chép mã trưởng nhóm</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="forget-host-token">Bỏ lưu mã</button>
           <button type="button" class="btn btn-danger btn-sm" data-action="delete-match">Xóa nhóm</button>
         </div>
-        <div id="hostError" class="form-error hidden"></div>
+        <div id="hostError" class="form-error hidden" style="margin-top:8px;"></div>
       </div>
     `
-    : `
-      <div class="detail-section">
-        <details class="host-details">
-          <summary>Khôi phục quyền (trưởng nhóm hoặc thành viên đã tham gia từ máy khác)</summary>
-          <div class="team-controls" style="margin-top: 8px;">
-            <input type="text" id="manualHostToken" placeholder="Dán mã trưởng nhóm (host_token)..." style="flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:8px;" />
-            <button type="button" class="btn btn-secondary btn-sm" data-action="apply-host-token">Mở quyền trưởng nhóm</button>
-          </div>
-          <div class="team-controls">
-            <input type="text" id="manualMemberToken" placeholder="Dán mã thành viên (mở lại chat)..." style="flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:8px;" />
-            <button type="button" class="btn btn-ghost btn-sm" data-action="apply-member-token">Mở chat thành viên</button>
-          </div>
-        </details>
-      </div>
-    `;
+    : '';
 
   els.detailContent.innerHTML = `
     <div class="card-top">
@@ -907,15 +966,19 @@ function renderDetailModal(detail) {
     <div class="detail-info-grid">
       <div><strong>Thời gian:</strong> ${escapeHtml(formatDateTime(match.start_time))}</div>
       <div><strong>Khu vực:</strong> ${escapeHtml(match.area)}</div>
-      <div><strong>Địa điểm:</strong> ${escapeHtml(match.location)}</div>
+      <div class="venue-block">
+        <strong>Địa điểm:</strong>
+        ${v.name ? `<span class="venue-name">${escapeHtml(v.name)}</span>` : ''}
+        <span class="venue-addr">${escapeHtml(v.address)}</span>
+      </div>
       <div><strong>Phí:</strong> ${escapeHtml(formatMoney(match.fee))}</div>
-      <div><strong>Slot:</strong> ${match.player_count}/${match.max_players} (còn ${match.slots_left})</div>
+      <div><strong>Slot:</strong> ${match.player_count}/${match.max_players}</div>
     </div>
 
     ${match.note ? `<div class="detail-note"><strong>Ghi chú:</strong> ${escapeHtml(match.note)}</div>` : ''}
 
     <div class="btn-row">
-      <a class="btn btn-maps btn-sm" href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">Chỉ đường (Google Maps) ↗</a>
+      <a class="btn btn-maps btn-sm" href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">Chỉ đường ↗</a>
       <button type="button" class="btn btn-secondary btn-sm" data-action="detail-copy-link">Sao chép link nhóm</button>
       <button type="button" class="btn btn-ghost btn-sm" data-action="detail-copy-invite">Sao chép lời mời nhóm</button>
     </div>
@@ -1118,12 +1181,14 @@ async function handleChatSubmit(event, matchId) {
 // --- Chia đội Snake Draft ---
 function runSnakeDraft() {
   if (!state.currentDetail) return;
-  const { match, participants } = state.currentDetail;
+  const { match, participants, viewer } = state.currentDetail;
+  if (!viewer?.is_participant) return;
+
   const mode = document.getElementById('draftMode').value;
   const isPairs = mode === 'pairs';
   const groupCount = isPairs
     ? Math.max(1, Math.ceil(participants.length / 2))
-    : Math.min(Number(mode) || 2, participants.length);
+    : Math.min(Number(mode) || 2, Math.floor(participants.length / 2) || 1);
 
   const sorted = [...participants]
     .map((p) => ({ ...p, weight: SKILL_WEIGHT[p.skill_level] || 2, rand: Math.random() }))
@@ -1142,7 +1207,10 @@ function runSnakeDraft() {
     .map((members, i) => {
       const score = members.reduce((sum, m) => sum + m.weight, 0);
       const items = members
-        .map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(skillLabel(m.skill_level))})</li>`)
+        .map(
+          (m) =>
+            `<li>${escapeHtml(m.name)} <span class="badge badge-skill" style="padding:1px 7px; font-size:0.7rem;">${escapeHtml(skillLabel(m.skill_level))}</span></li>`
+        )
         .join('');
       return `
         <div class="team-card">
@@ -1156,7 +1224,7 @@ function runSnakeDraft() {
   state.lastDraftText = [
     `Chia ${isPairs ? 'cặp' : 'đội'} — ${match.title}`,
     ...teams.map((members, i) => {
-      const names = members.map((m) => `${m.name} (${skillLabel(m.skill_level)})`).join(', ');
+      const names = members.map((m) => `${m.name} - ${skillLabel(m.skill_level)}`).join(', ');
       return `${labelPrefix} ${i + 1}: ${names}`;
     }),
   ].join('\n');
@@ -1171,15 +1239,27 @@ async function handleCreateSubmit(event) {
 
   const hostPhone = normalizeVnPhone(els.cHostContact.value);
   const mapsUrl = els.cMapsUrl.value.trim();
+  const venueName = els.cVenueName.value.trim();
+  const venueAddr = els.cVenueAddr.value.trim();
+  const lat = els.cLat.value ? Number(els.cLat.value) : null;
+  const lng = els.cLng.value ? Number(els.cLng.value) : null;
+
+  if (!venueName || lat === null || lng === null) {
+    els.createError.textContent = 'Vui lòng chọn một sân thể thao từ danh sách gợi ý.';
+    els.createError.classList.remove('hidden');
+    els.cLocation.focus();
+    return;
+  }
 
   const payload = {
     sport: els.cSport.value,
     skill_level: els.cSkill.value,
     title: els.cTitle.value.trim(),
     area: els.cArea.value,
-    location: els.cLocation.value.trim(),
-    location_lat: els.cLat.value ? Number(els.cLat.value) : null,
-    location_lng: els.cLng.value ? Number(els.cLng.value) : null,
+    venue_name: venueName,
+    location: venueAddr || venueName,
+    location_lat: lat,
+    location_lng: lng,
     maps_url: mapsUrl,
     start_time: toIsoWithVnOffset(els.cStartTime.value),
     max_players: Number(els.cMaxPlayers.value),
@@ -1191,24 +1271,24 @@ async function handleCreateSubmit(event) {
     host_note: els.cHostNote.value.trim(),
   };
 
-  if (!payload.title || !payload.area || !payload.location || !payload.start_time || !payload.host_name) {
+  if (!payload.title || !payload.area || !payload.start_time || !payload.host_name) {
     els.createError.textContent = 'Vui lòng điền đầy đủ tất cả các trường có dấu *.';
     els.createError.classList.remove('hidden');
     return;
   }
   if (!VN_PHONE_REGEX.test(hostPhone)) {
-    els.createError.textContent = 'Số điện thoại trưởng nhóm phải đủ 10 số và đúng đầu số nhà mạng Việt Nam (VD: 0912345678).';
+    els.createError.textContent = 'SĐT trưởng nhóm không hợp lệ.';
     els.createError.classList.remove('hidden');
     els.cHostContact.focus();
     return;
   }
   if (mapsUrl && !isSafeMapsUrl(mapsUrl)) {
-    els.createError.textContent = 'Link Google Maps không hợp lệ (dùng link từ Google Maps như maps.app.goo.gl/... hoặc google.com/maps/...).';
+    els.createError.textContent = 'Link Google Maps không hợp lệ.';
     els.createError.classList.remove('hidden');
     return;
   }
   if (!Number.isInteger(payload.max_players) || payload.max_players < 2 || payload.max_players > 100) {
-    els.createError.textContent = 'Số người tối đa phải từ 2 đến 100 (đã tính trưởng nhóm chiếm 1 slot).';
+    els.createError.textContent = 'Số người tối đa phải từ 2 đến 100.';
     els.createError.classList.remove('hidden');
     return;
   }
@@ -1227,7 +1307,6 @@ async function handleCreateSubmit(event) {
     });
     saveHostToken(res.id, res.host_token);
     if (res.member_token) saveMemberToken(res.id, res.member_token);
-    state.createdInfo = { id: res.id, hostToken: res.host_token };
 
     els.createForm.reset();
     els.cStartTime.value = getDefaultDateTimeLocal();
@@ -1237,15 +1316,15 @@ async function handleCreateSubmit(event) {
     els.cHostPhoneHint.className = 'field-hint';
     closeModal(els.createModal);
 
-    els.hostTokenDisplay.textContent = res.host_token;
-    openModal(els.hostSuccessModal);
+    showToast('Đã tạo nhóm thành công!');
     await loadMatches({ silent: true });
+    await openMatchDetail(res.id);
   } catch (err) {
     els.createError.textContent = err.message;
     els.createError.classList.remove('hidden');
   } finally {
     els.btnSubmitCreate.disabled = false;
-    els.btnSubmitCreate.textContent = 'Tạo nhóm & Giữ 1 slot';
+    els.btnSubmitCreate.textContent = 'Tạo nhóm';
   }
 }
 
@@ -1269,7 +1348,7 @@ async function handleJoinSubmit(event, matchId) {
     return;
   }
   if (!VN_PHONE_REGEX.test(phone)) {
-    errEl.textContent = 'SĐT phải đủ 10 số và đúng đầu số nhà mạng Việt Nam (VD: 0912345678).';
+    errEl.textContent = 'SĐT không hợp lệ.';
     errEl.classList.remove('hidden');
     return;
   }
@@ -1284,7 +1363,7 @@ async function handleJoinSubmit(event, matchId) {
     if (res.member_token) {
       saveMemberToken(matchId, res.member_token);
     }
-    showToast('Đã tham gia nhóm thành công! Phòng chat nội bộ đã mở.');
+    showToast('Đã tham gia nhóm thành công!');
     await openMatchDetail(matchId);
     await loadMatches({ silent: true });
   } catch (err) {
@@ -1315,7 +1394,6 @@ els.btnOpenCreate.addEventListener('click', () => {
 els.btnCloseCreate.addEventListener('click', () => closeModal(els.createModal));
 els.btnCancelCreate.addEventListener('click', () => closeModal(els.createModal));
 els.btnCloseDetail.addEventListener('click', () => closeModal(els.detailModal));
-els.btnCloseHostSuccess.addEventListener('click', () => closeModal(els.hostSuccessModal));
 
 document.querySelectorAll('.modal-backdrop').forEach((bd) => {
   bd.addEventListener('click', () => {
@@ -1344,7 +1422,7 @@ document.addEventListener('keydown', (e) => {
     hideLocationSuggestions();
     return;
   }
-  [els.hostSuccessModal, els.detailModal, els.createModal].forEach((m) => {
+  [els.detailModal, els.createModal].forEach((m) => {
     if (!m.classList.contains('hidden')) closeModal(m);
   });
 });
@@ -1372,7 +1450,9 @@ els.locationSuggestions.addEventListener('click', (e) => {
   const item = els.locationSuggestions._items?.[Number(btn.dataset.idx)];
   if (!item) return;
 
-  els.cLocation.value = item.fullLabel;
+  els.cLocation.value = item.name;
+  els.cVenueName.value = item.name;
+  els.cVenueAddr.value = item.address || els.cArea.value || 'TP. Hồ Chí Minh';
   els.cLat.value = String(item.lat);
   els.cLng.value = String(item.lng);
   autoPickDistrictFromText(item.rawText);
@@ -1382,9 +1462,13 @@ els.locationSuggestions.addEventListener('click', (e) => {
   const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`;
   els.locationGeoStatus.className = 'field-hint ok';
   els.locationGeoStatus.innerHTML =
-    `✓ Đã gắn tọa độ định vị · <a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a> ` +
-    '<button type="button" class="hint-link-btn" id="btnClearGeo">Bỏ tọa độ</button>';
-  document.getElementById('btnClearGeo')?.addEventListener('click', clearSelectedLocation);
+    `✓ ${escapeHtml(item.address || 'Đã gắn tọa độ')} · <a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a> ` +
+    '<button type="button" class="hint-link-btn" id="btnClearGeo">Đổi sân</button>';
+  document.getElementById('btnClearGeo')?.addEventListener('click', () => {
+    clearSelectedLocation();
+    els.cLocation.value = '';
+    els.cLocation.focus();
+  });
 });
 
 els.createForm.addEventListener('submit', handleCreateSubmit);
@@ -1414,7 +1498,7 @@ els.matchList.addEventListener('click', (e) => {
   if (btn.dataset.action === 'view') {
     openMatchDetail(id);
   } else if (btn.dataset.action === 'copy-link') {
-    copyText(getMatchShareUrl(id), 'Đã sao chép link nhóm để gửi Zalo/Messenger!');
+    copyText(getMatchShareUrl(id), 'Đã sao chép link nhóm!');
   }
 });
 
@@ -1439,33 +1523,7 @@ els.detailContent.addEventListener('click', async (e) => {
   } else if (action === 'run-draft') {
     runSnakeDraft();
   } else if (action === 'copy-draft' && state.lastDraftText) {
-    copyText(state.lastDraftText, 'Đã sao chép đội hình để dán vào nhóm Zalo!');
-  } else if (action === 'copy-host-token') {
-    copyText(getHostToken(match.id), 'Đã sao chép mã trưởng nhóm!');
-  } else if (action === 'forget-host-token') {
-    saveHostToken(match.id, '');
-    await openMatchDetail(match.id);
-    renderMatches();
-    showToast('Đã bỏ lưu mã trưởng nhóm trên trình duyệt này.');
-  } else if (action === 'apply-host-token') {
-    const token = (document.getElementById('manualHostToken')?.value || '').trim();
-    if (!token) {
-      showToast('Vui lòng dán mã trưởng nhóm trước.');
-      return;
-    }
-    saveHostToken(match.id, token);
-    await openMatchDetail(match.id);
-    renderMatches();
-    showToast('Đã áp dụng mã trưởng nhóm.');
-  } else if (action === 'apply-member-token') {
-    const token = (document.getElementById('manualMemberToken')?.value || '').trim();
-    if (!token) {
-      showToast('Vui lòng dán mã thành viên trước.');
-      return;
-    }
-    saveMemberToken(match.id, token);
-    await openMatchDetail(match.id);
-    showToast('Đã mở lại quyền thành viên / phòng chat.');
+    copyText(state.lastDraftText, 'Đã sao chép đội hình!');
   } else if (action === 'update-status') {
     const status = document.getElementById('hostStatusSelect').value;
     try {
@@ -1482,7 +1540,7 @@ els.detailContent.addEventListener('click', async (e) => {
     }
   } else if (action === 'delete-participant') {
     const pid = Number(btn.dataset.pid);
-    if (!window.confirm('Xóa thành viên này (cùng tin nhắn của họ) khỏi nhóm?')) return;
+    if (!window.confirm('Xóa thành viên này khỏi nhóm?')) return;
     try {
       await apiRequest(`/matches/${match.id}/participants/${pid}`, {
         method: 'DELETE',
@@ -1510,19 +1568,6 @@ els.detailContent.addEventListener('click', async (e) => {
       showHostError(err.message);
     }
   }
-});
-
-els.btnCopyCreatedToken.addEventListener('click', () => {
-  if (state.createdInfo) copyText(state.createdInfo.hostToken, 'Đã sao chép mã trưởng nhóm!');
-});
-els.btnCopyCreatedLink.addEventListener('click', () => {
-  if (state.createdInfo) copyText(getMatchShareUrl(state.createdInfo.id), 'Đã sao chép link nhóm!');
-});
-els.btnOpenCreatedMatch.addEventListener('click', () => {
-  if (!state.createdInfo) return;
-  const id = state.createdInfo.id;
-  closeModal(els.hostSuccessModal);
-  openMatchDetail(id);
 });
 
 // Khởi động

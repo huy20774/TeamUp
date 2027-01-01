@@ -1234,3 +1234,363 @@ body.modal-open {
   font-size: 0.7rem;
   padding: 2px 7px;
 }
+
+/* ===== ĐỒNG BỘ FONT, LOGO, FOOTER VỚI INDEX.HTML ===== */
+body {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-logo-svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.brand-logo-svg svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 14px rgba(22, 27, 100, 0.16));
+  transition: transform 0.25s ease;
+}
+
+.brand-logo-wrap:hover .brand-logo-svg svg {
+  transform: scale(1.04);
+}
+
+.brand-text {
+  line-height: 1.05;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.brand-up {
+  color: #ff2e63;
+}
+
+.brand-tagline {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.btn-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.icon-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-toggle-btn:hover {
+  background: #e2e8f0;
+}
+
+.auth-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.auth-chip-btn:hover {
+  background: #e2e8f0;
+}
+
+.auth-chip-dot {
+  font-size: 0.7rem;
+}
+
+.auth-chip-dot.ok {
+  color: #10b981;
+}
+
+.auth-chip-dot.warn {
+  color: #f59e0b;
+}
+
+.site-footer {
+  margin-top: 48px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.footer-inner {
+  padding: 28px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-name {
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+/* ===== DARK MODE (đồng bộ class html.dark & bảng màu Slate của index.html) ===== */
+html.dark {
+  color-scheme: dark;
+  --bg: #020617;
+  --surface: #0f172a;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #ff2e63;
+  --primary-hover: #ff4d79;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --ok-text: #6ee7b7;
+  --warn-strong: #fbbf24;
+}
+
+html.dark body {
+  background: #020617;
+  color: #f1f5f9;
+}
+
+html.dark .site-header,
+html.dark .site-footer {
+  background: rgba(15, 23, 42, 0.94);
+  border-color: #1e293b;
+}
+
+html.dark .brand-name,
+html.dark .footer-name {
+  color: #f8fafc;
+}
+
+html.dark .brand-tagline,
+html.dark .footer-inner {
+  color: #94a3b8;
+}
+
+html.dark .icon-toggle-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #fcd34d;
+}
+
+html.dark .icon-toggle-btn:hover {
+  background: #334155;
+}
+
+html.dark .auth-chip-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html.dark .auth-chip-btn:hover {
+  background: #334155;
+}
+
+html.dark .filter-panel,
+html.dark .match-card,
+html.dark .modal-dialog,
+html.dark .form-section-box,
+html.dark .participant-item,
+html.dark .team-card,
+html.dark .chat-box,
+html.dark .contact-menu,
+html.dark .autocomplete-menu,
+html.dark .detail-note {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html.dark .modal-header {
+  border-color: #1e293b;
+}
+
+html.dark .host-panel {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html.dark .field input,
+html.dark .field select,
+html.dark .field textarea,
+html.dark .chat-form textarea,
+html.dark #hostStatusSelect,
+html.dark #draftMode {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark .field input::placeholder,
+html.dark .field textarea::placeholder,
+html.dark .chat-form textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark .btn-ghost,
+html.dark .btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+html.dark .btn-ghost:hover,
+html.dark .btn-secondary:hover {
+  background: #334155;
+}
+
+html.dark .btn-primary {
+  background: #ff2e63;
+  border-color: #ff2e63;
+  color: #ffffff;
+}
+
+html.dark .btn-primary:hover {
+  background: #ff4d79;
+}
+
+html.dark .btn-text,
+html.dark .mini-link {
+  color: #fda4af;
+}
+
+html.dark .icon-btn {
+  color: #cbd5e1;
+}
+
+html.dark .icon-btn:hover {
+  background: #1e293b;
+}
+
+html.dark .contact-menu-item {
+  color: #e2e8f0;
+}
+
+html.dark .contact-menu-item:hover,
+html.dark .autocomplete-item:hover {
+  background: #1e293b;
+}
+
+html.dark .contact-menu-header,
+html.dark .ac-addr,
+html.dark .stats-text,
+html.dark .participant-note,
+html.dark .chat-note,
+html.dark .chat-empty,
+html.dark .privacy-tag,
+html.dark .field-hint {
+  color: #94a3b8;
+}
+
+html.dark .ac-name {
+  color: #f1f5f9;
+}
+
+html.dark .chat-msg {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html.dark .chat-msg.mine {
+  background: rgba(22, 27, 100, 0.55);
+  border-color: #4f46e5;
+}
+
+html.dark .slot-bar {
+  background: #1e293b;
+}
+
+html.dark .empty-state,
+html.dark .banner {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html.dark .banner.error,
+html.dark .form-error {
+  background: rgba(225, 29, 72, 0.16);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+html.dark .warning-box,
+html.dark .card-warning-strip,
+html.dark .join-warning-confirm {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+html.dark .btn-warn-outline {
+  background: #1e293b;
+  border-color: #f59e0b;
+  color: #fcd34d;
+}
+
+html.dark .toast {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+
+html.dark .brand-logo-svg svg path[stroke="#161B64"] {
+  stroke: #94a3b8;
+}
+
+html.dark .brand-logo-svg svg circle[fill="#161B64"],
+html.dark .brand-logo-svg svg path[fill="#161B64"] {
+  fill: #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .btn-nav-home span {
+    display: none;
+  }
+}

@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TeamUP — Ghép đội thể thao: Trẻ khỏe, tự do</title>
-  <meta name="description" content="Tạo nhóm và tìm đồng đội bóng đá, cầu lông, bơi lội theo khu vực TP.HCM, giờ chơi và trình độ. Định vị Google Maps và chat nội bộ ngay trên web." />
+  <meta name="description" content="Tạo nhóm và tìm đồng đội bóng đá, bóng rổ, cầu lông, pickleball, tennis (quần vợt) và bơi lội theo khu vực TP.HCM, giờ chơi và trình độ. Định vị Google Maps và chat nội bộ ngay trên web." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://huy20774.github.io/TeamUp/keo.html" />
   <meta property="og:title" content="TeamUP — Ghép đội thể thao nhanh gọn" />
-  <meta property="og:description" content="Tìm đồng đội bóng đá, cầu lông, bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
+  <meta property="og:description" content="Tìm đồng đội bóng đá, bóng rổ, cầu lông, pickleball, tennis (quần vợt) và bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
   <link rel="stylesheet" href="./keo.css?v=4" />
 </head>
 <body>
@@ -31,7 +31,7 @@
   <main class="container main-content">
     <section class="hero">
       <h1>Tạo nhóm nhanh, ghép đúng trình độ</h1>
-      <p>Chọn nhóm bóng đá, cầu lông hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
+      <p>Chọn nhóm bóng đá, bóng rổ, cầu lông, pickleball, tennis (quần vợt) hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
     </section>
 
     <section class="filter-panel" aria-label="Bộ lọc nhóm">
@@ -41,7 +41,10 @@
           <select id="filterSport">
             <option value="">Tất cả môn</option>
             <option value="football">Bóng đá</option>
+            <option value="basketball">Bóng rổ</option>
             <option value="badminton">Cầu lông</option>
+            <option value="pickleball">Pickleball</option>
+            <option value="tennis">Tennis (Quần vợt)</option>
             <option value="swimming">Bơi lội</option>
           </select>
         </label>
@@ -116,8 +119,11 @@
           <label class="field">
             <span>Môn thể thao *</span>
             <select id="cSport" required>
-              <option value="badminton">Cầu lông</option>
               <option value="football">Bóng đá</option>
+              <option value="basketball">Bóng rổ</option>
+              <option value="badminton">Cầu lông</option>
+              <option value="pickleball">Pickleball</option>
+              <option value="tennis">Tennis (Quần vợt)</option>
               <option value="swimming">Bơi lội</option>
             </select>
           </label>
@@ -253,6 +259,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./keo.js?v=4"></script>
+  <script src="./keo.js?v=6"></script>
 </body>
 </html>

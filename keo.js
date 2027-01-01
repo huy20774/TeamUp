@@ -1016,7 +1016,8 @@ function evaluateCreateAddressWarning() {
   if (hasCoords && !inHcmcClient(lat, lng)) {
     addWarn('coords_outside_hcmc', 'Tọa độ ghim sân nằm ngoài khu vực TP.HCM.');
   }
-// 2b) Lớp 2: so khoảng cách tọa độ tới tâm quận/huyện khi địa chỉ chữ không ghi rõ quận/phường
+
+  // 2b) Lớp 2: so khoảng cách tọa độ tới tâm quận/huyện khi địa chỉ chữ không ghi rõ quận/phường
   if (hasCoords && inHcmcClient(lat, lng) && areaNorm && addrDistricts.length === 0) {
     const geoMismatch = estimateDistrictMismatchFromCoords(lat, lng, areaNorm);
     if (geoMismatch) {
@@ -1316,22 +1317,23 @@ function selectVenueSuggestion(item) {
   autoPickDistrictFromText(`${item.district || ''} ${item.address || ''}`);
   updateSearchMapsShortcut();
   hideAllVenueSuggestions();
-  updateVenueMismatchWarning();
+  const addrWarn = updateVenueMismatchWarning();
+  const sportWarn = updateVenueSportWarning();
 
-  if (!checkVenueSportWarning()) {
-    if (!els.cVenueName.value.trim()) {
-      els.venueGeoStatus.className = 'field-hint';
-      els.venueGeoStatus.textContent = 'Đã chọn địa chỉ — hãy nhập thêm Tên sân.';
-    } else if (hasCoords) {
-      const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${Number(item.lat)},${Number(item.lng)}`;
-      els.venueGeoStatus.className = 'field-hint ok';
-      els.venueGeoStatus.innerHTML =
-        `✓ Đã chọn sân (${escapeHtml(VENUE_SOURCE_LABELS[item.source] || 'Đã gắn tọa độ')}) · ` +
-        `<a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a>`;
-    } else {
-      els.venueGeoStatus.className = 'field-hint';
-      els.venueGeoStatus.textContent = 'Đã điền thông tin sân (chưa có tọa độ).';
-    }
+  if (addrWarn.has_warning || sportWarn.has_warning) {
+    refreshGeoStatusAfterFix();
+  } else if (!els.cVenueName.value.trim()) {
+    els.venueGeoStatus.className = 'field-hint';
+    els.venueGeoStatus.textContent = 'Đã chọn địa chỉ — hãy nhập thêm Tên sân.';
+  } else if (hasCoords) {
+    const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${Number(item.lat)},${Number(item.lng)}`;
+    els.venueGeoStatus.className = 'field-hint ok';
+    els.venueGeoStatus.innerHTML =
+      `✓ Đã chọn sân (${escapeHtml(VENUE_SOURCE_LABELS[item.source] || 'Đã gắn tọa độ')}) · ` +
+      `<a href="${escapeHtml(mapsDir)}" target="_blank" rel="noopener noreferrer" class="mini-link">Xem Google Maps ↗</a>`;
+  } else {
+    els.venueGeoStatus.className = 'field-hint';
+    els.venueGeoStatus.textContent = 'Đã điền thông tin sân (chưa có tọa độ).';
   }
 }
 
@@ -1397,7 +1399,8 @@ async function handleResolveMapsLink() {
     hideAllVenueSuggestions();
     const addrWarn = updateVenueMismatchWarning();
     const sportWarn = updateVenueSportWarning();
-    const hasSportIssue = Boolean(data.sportMismatch || sportWarn.has_warning);
+    const hasClientSportEval = Boolean(els.cVenueName.value.trim());
+    const hasSportIssue = hasClientSportEval ? sportWarn.has_warning : Boolean(data.sportMismatch);
 
     if (hasSportIssue && addrWarn.has_warning) {
       els.mapsResolveStatus.className = 'field-hint warn';
@@ -1883,9 +1886,22 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
   `;
 }
 
-if (match.sport === 'badminton' || match.sport === 'pickleball' || match.sport === 'tennis') {
+function buildDraftOptions(match, count) {
+  const opts = [];
+  if (match.sport === 'badminton' || match.sport === 'pickleball' || match.sport === 'tennis') {
     opts.push('<option value="pairs">Cặp đôi</option>');
   }
+  if (count >= 4) {
+    opts.push('<option value="2">2 đội</option>');
+  }
+  if (count >= 6) {
+    opts.push('<option value="3">3 đội</option>');
+  }
+  if (count >= 8) {
+    opts.push('<option value="4">4 đội</option>');
+  }
+  return opts.join('');
+}
 
 function renderDetailModal(detail) {
   const { match, participants, viewer } = detail;
@@ -2446,7 +2462,7 @@ async function handleCreateSubmit(event) {
     }
   }
 
-const warning = updateVenueMismatchWarning();
+  const warning = updateVenueMismatchWarning();
   const sportWarn = updateVenueSportWarning();
   const allReasons = [
     ...(sportWarn.has_warning ? [sportWarn.reason] : []),
@@ -2621,7 +2637,7 @@ els.btnOpenCreate.addEventListener('click', () => {
   if (!els.cStartTime.value) els.cStartTime.value = getDefaultDateTimeLocal();
   updateSearchMapsShortcut();
   updateVenueMismatchWarning();
-  updateVenueSportWarning(); // <-- thêm dòng này
+  updateVenueSportWarning();
   loadLocalVenues();
   openModal(els.createModal);
 });
@@ -2755,7 +2771,7 @@ els.cVenueName.addEventListener('input', () => {
     state.clientEditedAfterMapsPick = true;
   }
   clearVenueCoords();
-  checkVenueSportWarning();
+  updateVenueSportWarning();
   updateSearchMapsShortcut();
   updateVenueMismatchWarning();
   const q = els.cVenueName.value.trim();

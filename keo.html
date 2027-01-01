@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeamUP — Ghép kèo thể thao: Trẻ khỏe, tự do</title>
-  <meta name="description" content="Lập kèo và tìm đồng đội bóng đá, cầu lông, bơi lội theo khu vực, giờ chơi và trình độ. Liên hệ trực tiếp qua Zalo hoặc SĐT." />
+  <title>TeamUP — Ghép đội thể thao: Trẻ khỏe, tự do</title>
+  <meta name="description" content="Tạo nhóm và tìm đồng đội bóng đá, cầu lông, bơi lội theo khu vực TP.HCM, giờ chơi và trình độ. Định vị Google Maps và chat nội bộ ngay trên web." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://huy20774.github.io/TeamUp/keo.html" />
-  <meta property="og:title" content="TeamUP — Ghép kèo thể thao nhanh gọn" />
-  <meta property="og:description" content="Tìm đồng đội bóng đá, cầu lông, bơi lội hợp trình độ. Vào kèo và liên hệ Zalo/SĐT trực tiếp." />
+  <meta property="og:title" content="TeamUP — Ghép đội thể thao nhanh gọn" />
+  <meta property="og:description" content="Tìm đồng đội bóng đá, cầu lông, bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
   <link rel="stylesheet" href="./keo.css" />
 </head>
 <body>
@@ -23,18 +23,18 @@
       </a>
       <div class="header-actions">
         <button type="button" id="btnRefresh" class="btn btn-ghost">Làm mới</button>
-        <button type="button" id="btnOpenCreate" class="btn btn-primary">+ Tạo kèo</button>
+        <button type="button" id="btnOpenCreate" class="btn btn-primary">+ Tạo nhóm</button>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
     <section class="hero">
-      <h1>Lập kèo nhanh, ghép đúng trình độ</h1>
-      <p>Chọn kèo bóng đá, cầu lông hoặc bơi lội gần bạn — bấm tham gia và nhắn Zalo hoặc gọi trực tiếp.</p>
+      <h1>Tạo nhóm nhanh, ghép đúng trình độ</h1>
+      <p>Chọn nhóm bóng đá, cầu lông hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
     </section>
 
-    <section class="filter-panel" aria-label="Bộ lọc kèo">
+    <section class="filter-panel" aria-label="Bộ lọc nhóm">
       <div class="filter-grid">
         <label class="field">
           <span>Môn thể thao</span>
@@ -47,8 +47,8 @@
         </label>
 
         <label class="field">
-          <span>Khu vực / Quận</span>
-          <input type="text" id="filterArea" list="areaSuggestions" placeholder="VD: Thủ Đức, Quận 4..." maxlength="80" />
+          <span>Khu vực / Quận (TP.HCM)</span>
+          <select id="filterArea"></select>
         </label>
 
         <label class="field">
@@ -90,7 +90,7 @@
       <div class="filter-footer">
         <label class="checkbox-label">
           <input type="checkbox" id="filterOnlyAvailable" />
-          <span>Chỉ hiện kèo còn slot trống</span>
+          <span>Chỉ hiện nhóm còn slot trống</span>
         </label>
         <div class="filter-footer-right">
           <span id="matchStats" class="stats-text">Đang tải...</span>
@@ -103,24 +103,12 @@
     <section id="matchList" class="match-grid" aria-live="polite"></section>
   </main>
 
-  <datalist id="areaSuggestions">
-    <option value="Thủ Đức"></option>
-    <option value="Quận 4"></option>
-    <option value="Quận 1"></option>
-    <option value="Quận 7"></option>
-    <option value="Bình Thạnh"></option>
-    <option value="Quận 10"></option>
-    <option value="Gò Vấp"></option>
-    <option value="Tân Bình"></option>
-    <option value="Phú Nhuận"></option>
-  </datalist>
-
-  <!-- Modal Tạo kèo -->
+  <!-- Modal Tạo nhóm -->
   <div id="createModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
     <div class="modal-backdrop" data-close="createModal"></div>
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-lg">
       <div class="modal-header">
-        <h2 id="createModalTitle">Tạo kèo mới</h2>
+        <h2 id="createModalTitle">Tạo nhóm mới</h2>
         <button type="button" class="icon-btn" id="btnCloseCreate" aria-label="Đóng">×</button>
       </div>
       <form id="createForm" class="modal-body form-stack" novalidate>
@@ -134,7 +122,7 @@
             </select>
           </label>
           <label class="field">
-            <span>Trình độ kèo *</span>
+            <span>Trình độ nhóm *</span>
             <select id="cSkill" required>
               <option value="all">Mọi trình độ</option>
               <option value="beginner">Mới chơi</option>
@@ -145,14 +133,14 @@
         </div>
 
         <label class="field">
-          <span>Tiêu đề kèo *</span>
+          <span>Tên nhóm / buổi chơi *</span>
           <input type="text" id="cTitle" required maxlength="120" placeholder="VD: Đánh đôi cầu lông tối T3 vui vẻ" />
         </label>
 
         <div class="form-row-2">
           <label class="field">
-            <span>Khu vực / Quận *</span>
-            <input type="text" id="cArea" required list="areaSuggestions" maxlength="80" placeholder="VD: Thủ Đức" />
+            <span>Quận / Huyện (TP.HCM) *</span>
+            <select id="cArea" required></select>
           </label>
           <label class="field">
             <span>Thời gian bắt đầu *</span>
@@ -160,15 +148,27 @@
           </label>
         </div>
 
+        <div class="field autocomplete-wrap">
+          <div class="field-label-row">
+            <span>Sân / Địa chỉ cụ thể *</span>
+            <a id="cSearchMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="mini-link">Tìm trên Google Maps ↗</a>
+          </div>
+          <input type="text" id="cLocation" required maxlength="240" autocomplete="off" placeholder="Gõ tên sân để hiện gợi ý địa chỉ (VD: Sân cầu lông...)" />
+          <div id="locationSuggestions" class="autocomplete-menu hidden" role="listbox"></div>
+          <div id="locationGeoStatus" class="field-hint"></div>
+          <input type="hidden" id="cLat" />
+          <input type="hidden" id="cLng" />
+        </div>
+
         <label class="field">
-          <span>Sân / Địa chỉ cụ thể *</span>
-          <input type="text" id="cLocation" required maxlength="200" placeholder="VD: Sân cầu lông ABC, đường XYZ" />
+          <span>Link Google Maps (tùy chọn — dán nếu sân nhỏ chưa hiện gợi ý)</span>
+          <input type="url" id="cMapsUrl" maxlength="500" placeholder="VD: https://maps.app.goo.gl/..." />
         </label>
 
         <div class="form-row-2">
           <label class="field">
-            <span>Số người tối đa *</span>
-            <input type="number" id="cMaxPlayers" required min="1" max="100" value="8" />
+            <span>Số người tối đa * (tính cả trưởng nhóm)</span>
+            <input type="number" id="cMaxPlayers" required min="2" max="100" value="8" />
           </label>
           <label class="field">
             <span>Phí / người (VNĐ)</span>
@@ -177,48 +177,77 @@
         </div>
 
         <label class="field">
-          <span>Ghi chú thêm</span>
-          <textarea id="cNote" rows="3" maxlength="500" placeholder="VD: Chia tiền sân + cầu tại sân, đến trước 10 phút..."></textarea>
+          <span>Ghi chú nhóm</span>
+          <textarea id="cNote" rows="2" maxlength="500" placeholder="VD: Chia tiền sân + cầu tại sân, đến trước 10 phút..."></textarea>
         </label>
+
+        <div class="form-section-box">
+          <div class="form-section-title">Thông tin trưởng nhóm (tự động chiếm 1 slot)</div>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Tên trưởng nhóm *</span>
+              <input type="text" id="cHostName" required maxlength="80" placeholder="VD: Nguyễn Văn A" />
+            </label>
+            <label class="field">
+              <span>Số điện thoại * (10 số VN)</span>
+              <input type="tel" id="cHostContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" />
+              <div id="cHostPhoneHint" class="field-hint"></div>
+            </label>
+          </div>
+          <div class="form-row-2" style="margin-top: 10px;">
+            <label class="field">
+              <span>Trình độ của bạn *</span>
+              <select id="cHostSkill">
+                <option value="beginner">Mới chơi</option>
+                <option value="intermediate" selected>Trung bình</option>
+                <option value="advanced">Khá / Giỏi</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ghi chú của bạn</span>
+              <input type="text" id="cHostNote" maxlength="300" placeholder="VD: Đã đặt sân, mang sẵn bóng/cầu..." />
+            </label>
+          </div>
+        </div>
 
         <div id="createError" class="form-error hidden"></div>
 
         <div class="modal-footer-actions">
           <button type="button" class="btn btn-ghost" id="btnCancelCreate">Hủy</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Đăng kèo</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Tạo nhóm &amp; Giữ 1 slot</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Chi tiết kèo -->
-  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết kèo">
+  <!-- Modal Chi tiết nhóm -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết nhóm">
     <div class="modal-backdrop" data-close="detailModal"></div>
     <div class="modal-dialog modal-dialog-lg">
       <div class="modal-header">
-        <h2 id="detailModalTitle">Chi tiết kèo</h2>
+        <h2 id="detailModalTitle">Chi tiết nhóm</h2>
         <button type="button" class="icon-btn" id="btnCloseDetail" aria-label="Đóng">×</button>
       </div>
       <div id="detailContent" class="modal-body"></div>
     </div>
   </div>
 
-  <!-- Modal Lưu mã chủ kèo -->
+  <!-- Modal Lưu mã trưởng nhóm -->
   <div id="hostSuccessModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hostSuccessTitle">
     <div class="modal-backdrop" data-close="hostSuccessModal"></div>
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 id="hostSuccessTitle">Đã đăng kèo thành công</h2>
+        <h2 id="hostSuccessTitle">Đã tạo nhóm thành công</h2>
         <button type="button" class="icon-btn" id="btnCloseHostSuccess" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body form-stack">
-        <p id="hostSuccessInfo">Mã chủ kèo đã được lưu trên trình duyệt này. Hãy sao lưu lại nếu bạn muốn quản lý/đóng kèo từ điện thoại hoặc máy khác:</p>
+        <p>Bạn đã tự động giữ <strong>1 slot trưởng nhóm</strong>. Mã quản lý đã được lưu trên trình duyệt này — hãy sao lưu lại nếu cần đổi trạng thái hoặc chat từ máy khác:</p>
         <div class="token-box" id="hostTokenDisplay"></div>
         <div class="btn-row">
-          <button type="button" class="btn btn-secondary" id="btnCopyCreatedToken">Copy mã chủ kèo</button>
-          <button type="button" class="btn btn-ghost" id="btnCopyCreatedLink">Copy link kèo</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyCreatedToken">Sao chép mã trưởng nhóm</button>
+          <button type="button" class="btn btn-ghost" id="btnCopyCreatedLink">Sao chép link nhóm</button>
         </div>
-        <button type="button" class="btn btn-primary" id="btnOpenCreatedMatch">Xem kèo vừa tạo</button>
+        <button type="button" class="btn btn-primary" id="btnOpenCreatedMatch">Xem nhóm vừa tạo</button>
       </div>
     </div>
   </div>

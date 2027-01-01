@@ -3,25 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeamUP — Ghép đội thể thao: Trẻ khỏe, tự do</title>
+  <title>TEAMUP — Ghép đội thể thao: Trẻ khỏe, tự do</title>
   <meta name="description" content="Tạo nhóm và tìm đồng đội bóng đá, bóng rổ, cầu lông, pickleball, tennis, bơi lội theo khu vực TP.HCM, giờ chơi và trình độ. Định vị Google Maps và chat nội bộ ngay trên web." />
+  <meta name="theme-color" id="themeColorMeta" content="#161B64" />
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg" />
+
+  <!-- Open Graph / Zalo / Messenger Preview -->
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
   <meta property="og:url" content="https://huy20774.github.io/TeamUp/keo.html" />
-  <meta property="og:title" content="TeamUP — Ghép đội thể thao nhanh gọn" />
+  <meta property="og:site_name" content="TEAMUP" />
+  <meta property="og:title" content="TEAMUP — Ghép đội thể thao nhanh gọn" />
   <meta property="og:description" content="Tìm đồng đội bóng đá, bóng rổ, cầu lông, pickleball, tennis, bơi lội hợp trình độ tại TP.HCM. Chỉ đường Google Maps, liên hệ trưởng nhóm an toàn và chat nội bộ." />
-  <link rel="stylesheet" href="./keo.css?v=6" />
+  <meta property="og:image" content="https://huy20774.github.io/TeamUp/assets/images/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TEAMUP — Ghép đội thể thao nhanh gọn" />
+  <meta name="twitter:description" content="Tìm đồng đội bóng đá, bóng rổ, cầu lông, pickleball, tennis, bơi lội hợp trình độ tại TP.HCM." />
+  <meta name="twitter:image" content="https://huy20774.github.io/TeamUp/assets/images/og-image.png" />
+
+  <!-- Chống chớp sáng khi đã bật Dark Mode bên index.html -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('teamup_dark_mode') === '1') {
+          document.documentElement.classList.add('dark');
+          var meta = document.getElementById('themeColorMeta');
+          if (meta) meta.setAttribute('content', '#0F172A');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Font & Font Awesome đồng bộ với index.html -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="./keo.css?v=7" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./keo.html" class="brand">
-        <span class="brand-badge">TU</span>
-        <div>
-          <div class="brand-name">TeamUP</div>
-          <div class="brand-tagline">Trẻ khỏe, tự do</div>
+      <a href="./index.html" class="brand brand-logo-wrap" aria-label="Về trang chủ TEAMUP">
+        <span class="brand-logo-svg" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tuRingGrad" x1="18" y1="98" x2="102" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#161B64" />
+                <stop offset="52%" stop-color="#9A1F63" />
+                <stop offset="100%" stop-color="#FF2E63" />
+              </linearGradient>
+              <linearGradient id="tuTGrad" x1="14" y1="36" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#161B64" />
+                <stop offset="58%" stop-color="#3C2373" />
+                <stop offset="100%" stop-color="#FF2E63" />
+              </linearGradient>
+              <linearGradient id="tuRunGrad" x1="48" y1="28" x2="96" y2="86" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF2E63" />
+                <stop offset="55%" stop-color="#D11F60" />
+                <stop offset="100%" stop-color="#161B64" />
+              </linearGradient>
+            </defs>
+            <path d="M36 22A44 44 0 0 1 88 26" stroke="url(#tuRingGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M101 52A44 44 0 0 1 54 103" stroke="url(#tuRingGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M29 93A44 44 0 0 1 17 50" stroke="#161B64" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M18 42C18 39.8 19.8 38 22 38H74L66 49H56L36 98L56 76L67 49H84L76 61H65L40 99L35 103L47 52H26L18 42Z" fill="url(#tuTGrad)" />
+            <circle cx="84" cy="34" r="8.5" fill="#161B64" />
+            <path d="M53 51L72 41L86 46C92 49 94 57 90 64L83 73L97 80L78 96L74 91L85 81L69 75C63 72 62 65 65 60L71 53L56 57L53 51Z" fill="url(#tuRunGrad)" />
+            <path d="M86 55L103 61L112 49L114 52L104 68L85 63L86 55Z" fill="#161B64" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-name">TEAM<span class="brand-up">UP</span></div>
+          <div class="brand-tagline">Find Your Team</div>
         </div>
       </a>
+
       <div class="header-actions">
+        <a href="./index.html" class="btn btn-ghost btn-nav-home" title="Về trang chủ TEAMUP">
+          <i class="fa-solid fa-house"></i>
+          <span>Trang chủ</span>
+        </a>
+        <button type="button" id="btnToggleDark" class="icon-toggle-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <div id="headerAuthArea"></div>
         <button type="button" id="btnRefresh" class="btn btn-ghost">Làm mới</button>
         <button type="button" id="btnOpenCreate" class="btn btn-primary">+ Tạo nhóm</button>
       </div>
@@ -105,6 +176,17 @@
     <div id="statusBanner" class="banner hidden" role="status"></div>
     <section id="matchList" class="match-grid" aria-live="polite"></section>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-name">TEAM<span class="brand-up">UP</span></span>
+        <span>•</span>
+        <span>Trẻ khỏe, tự do chọn môn &amp; đồng đội gần bạn</span>
+      </div>
+      <div class="footer-copy">© 2027 TEAMUP — Find Your Team</div>
+    </div>
+  </footer>
 
   <!-- Modal Tạo nhóm -->
   <div id="createModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
@@ -284,6 +366,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./keo.js?v=6"></script>
+  <script src="./keo.js?v=7"></script>
 </body>
 </html>

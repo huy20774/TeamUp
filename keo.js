@@ -2001,7 +2001,6 @@ const leaveBtn =
       ${removeBtn}
       ${leaveBtn}
     </div>
-      </div>
     </div>
   `;
 }
@@ -2313,9 +2312,9 @@ function appendChatMessageEl(container, msg) {
     const content = String(msg.content || '').trim();
     const eventType =
       msg.system_event ||
-      (/đã tham gia đội\.?$/i.test(content)
+      (/đã tham gia (?:đội|nhóm)\.?$/i.test(content)
         ? 'join'
-        : /đã rời đội\.?$/i.test(content)
+        : /đã (?:được mời )?rời (?:đội|nhóm)\.?$/i.test(content)
           ? 'leave'
           : '');
     div.className = `chat-msg system${eventType ? ` system-${eventType}` : ''}`;

@@ -28,8 +28,8 @@ const STORAGE_KEYS = {
 
 const VN_PHONE_REGEX = /^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-46-9])\d{7}$/;
 
-const OTP_TTL_MS = 120 * 1000;
-const OTP_COOLDOWN_MS = 30 * 1000;
+const OTP_TTL_MS = 60 * 1000;
+const OTP_COOLDOWN_MS = 15 * 1000;
 
 const HCMC_DISTRICTS = [
   'TP. Thủ Đức',
@@ -868,13 +868,63 @@ function bindStaticListenersOnce() {
   }
 }
 
+function applyWorkerAuthSession(user, sessionInfo, extra = {}) {
+  if (typeof normalizeAuthSession !== 'function' || typeof saveSharedSession !== 'function') {
+    throw new Error('Không tải được auth-api.js. Vui lòng kiểm tra thứ tự thẻ <script>.');
+  }
+  const normalized = normalizeAuthSession(user, sessionInfo);
+  if (!normalized) {
+    throw new Error('Máy chủ không trả về phiên đăng nhập hợp lệ.');
+  }
+  const merged = {
+    ...normalized,
+    sport: extra.sport !== undefined ? extra.sport : (session?.sport || ''),
+    level: normalized.defaultSkillLevel || extra.level || 'intermediate',
+  };
+  session = merged;
+  saveSharedSession(merged);
+  return merged;
+}
+
+async function syncSessionWithWorker() {
+  if (!session) return;
+  if (!session.accessToken) {
+    // Dọn phiên cục bộ cũ chưa có Bearer token từ Worker để tránh lỗi 401
+    session = null;
+    if (typeof saveSharedSession === 'function') saveSharedSession(null);
+    else {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+    }
+    return;
+  }
+  if (typeof TEAMUP_AUTH_API === 'undefined') return;
+  try {
+    const res = await TEAMUP_AUTH_API.getMe();
+    if (res?.user) {
+      applyWorkerAuthSession(res.user, {
+        token: session.accessToken,
+        remember_me: session.rememberMe,
+        expires_at: session.tokenExpiresAt,
+      });
+    }
+  } catch (err) {
+    if (err?.status === 401) {
+      session = null;
+      if (typeof saveSharedSession === 'function') saveSharedSession(null);
+    }
+  }
+}
 async function initApp() {
   applySavedDarkMode();
   hydrateLocalState();
   bindStaticListenersOnce();
   updateBackendStatusBadge();
 
-  await Promise.all([loadStaticData(), fetchWorkerMatches({ silent: true })]);
+  await Promise.all([
+  loadStaticData(),
+  syncSessionWithWorker().then(() => fetchWorkerMatches({ silent: true })),
+]);
   populateSelectOptions();
   renderHeaderAuth();
   updateCartBadges();
@@ -993,7 +1043,7 @@ function switchAuthTab(tab) {
     : 'py-2 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400';
 }
 
-function sendRegisterOtp() {
+async function sendRegisterOtp() {
   const phoneInput = document.getElementById('regPhone');
   const phone = normalizeVnPhone(phoneInput?.value || '');
   const status = document.getElementById('regOtpStatus');
@@ -1008,19 +1058,47 @@ function sendRegisterOtp() {
     showToast(`Vui lòng chờ ${remain} giây trước khi gửi lại mã OTP.`, 'info');
     return;
   }
+  if (typeof TEAMUP_AUTH_API === 'undefined') {
+    showToast('Không tải được auth-api.js.', 'error');
+    return;
+  }
 
   if (phoneInput) phoneInput.value = phone;
-  pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-  pendingOtpPhone = phone;
-  pendingOtpExpiresAt = Date.now() + OTP_TTL_MS;
-  pendingOtpCooldownUntil = Date.now() + OTP_COOLDOWN_MS;
-  otpVerifiedForPhone = '';
-
   if (status) {
-    status.textContent = `Mã OTP thử nghiệm: ${pendingOtpCode} (hiệu lực 2 phút — chỉ dùng kiểm thử trên trình duyệt).`;
+    status.textContent = 'Đang tạo mã OTP từ máy chủ...';
     status.className = 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
   }
-  showToast(`Mã OTP thử nghiệm: ${pendingOtpCode}`, 'info');
+
+  try {
+    const res = await TEAMUP_AUTH_API.sendOtp(phone, 'register');
+    const ttlSec = Number(res?.expires_in_seconds || 60);
+    const cdSec = Number(res?.resend_after_seconds || 15);
+    pendingOtpCode = res?.demo_otp || null;
+    pendingOtpPhone = phone;
+    pendingOtpExpiresAt = Date.now() + ttlSec * 1000;
+    pendingOtpCooldownUntil = Date.now() + cdSec * 1000;
+    otpVerifiedForPhone = '';
+
+    if (res?.demo_otp) {
+      if (status) {
+        status.textContent = `Mã OTP demo: ${res.demo_otp} (hiệu lực ${ttlSec} giây).`;
+        status.className = 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
+      }
+      showToast(`Mã OTP demo: ${res.demo_otp}`, 'info');
+    } else {
+      if (status) {
+        status.textContent = res?.message || `Đã gửi mã OTP đến ${phone} (hiệu lực ${ttlSec} giây).`;
+        status.className = 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
+      }
+      showToast(res?.message || 'Đã gửi mã OTP!', 'info');
+    }
+  } catch (err) {
+    if (status) {
+      status.textContent = err.message || 'Không thể gửi mã OTP.';
+      status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
+    }
+    showToast(err.message || 'Không thể gửi mã OTP.', 'error');
+  }
 }
 
 function verifyRegisterOtp() {
@@ -1028,24 +1106,25 @@ function verifyRegisterOtp() {
   const entered = (document.getElementById('regOtpInput')?.value || '').trim();
   const status = document.getElementById('regOtpStatus');
 
-  if (!pendingOtpCode) {
-    showToast('Hãy bấm "Lấy mã thử" trước.', 'error');
-    return;
-  }
-  if (Date.now() > pendingOtpExpiresAt) {
+  if (!pendingOtpPhone || Date.now() > pendingOtpExpiresAt) {
     pendingOtpCode = null;
+    pendingOtpPhone = '';
     if (status) {
-      status.textContent = 'Mã OTP đã hết hạn. Vui lòng bấm "Lấy mã thử" để nhận mã mới.';
+      status.textContent = 'Chưa có mã hoặc mã OTP đã hết hạn. Vui lòng lấy mã mới.';
       status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
     }
-    showToast('Mã OTP đã hết hạn.', 'error');
+    showToast('Mã OTP chưa có hoặc đã hết hạn.', 'error');
     return;
   }
   if (phone !== pendingOtpPhone) {
     showToast('Số điện thoại vừa thay đổi. Vui lòng lấy mã OTP lại.', 'error');
     return;
   }
-  if (entered !== pendingOtpCode) {
+  if (!/^\d{6}$/.test(entered)) {
+    showToast('Mã OTP phải gồm đúng 6 chữ số.', 'error');
+    return;
+  }
+  if (pendingOtpCode && entered !== pendingOtpCode) {
     if (status) {
       status.textContent = 'Mã OTP chưa đúng. Vui lòng kiểm tra lại.';
       status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
@@ -1055,15 +1134,14 @@ function verifyRegisterOtp() {
   }
 
   otpVerifiedForPhone = phone;
-  pendingOtpCode = null;
   if (status) {
-    status.textContent = '✓ Đã xác minh SĐT (OTP mô phỏng).';
+    status.textContent = '✓ Mã hợp lệ — bấm Đăng ký ngay (máy chủ sẽ xác thực OTP khi tạo tài khoản).';
     status.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-400';
   }
-  showToast('Xác minh OTP thành công!');
+  showToast('Mã OTP hợp lệ, bấm Đăng ký để hoàn tất!');
 }
 
-function handleRegisterAccount(event) {
+async function handleRegisterAccount(event) {
   event.preventDefault();
   const fullName = (document.getElementById('regFullName')?.value || '').trim();
   const email = (document.getElementById('regEmail')?.value || '').trim().toLowerCase();
@@ -1071,6 +1149,8 @@ function handleRegisterAccount(event) {
   const sport = document.getElementById('regSport')?.value || 'Bóng đá';
   const level = document.getElementById('regLevel')?.value || 'Trung bình / Phong trào';
   const password = document.getElementById('regPassword')?.value || '';
+  const otp = (document.getElementById('regOtpInput')?.value || '').trim();
+  const submitBtn = event.target?.querySelector?.('button[type="submit"]');
 
   if (!fullName || !email) {
     showToast('Vui lòng điền đầy đủ Họ tên và Email.', 'error');
@@ -1084,90 +1164,98 @@ function handleRegisterAccount(event) {
     showToast('Mật khẩu cần tối thiểu 6 ký tự.', 'error');
     return;
   }
-  if (otpVerifiedForPhone !== phone) {
-    showToast('Vui lòng bấm "Lấy mã thử" và xác minh OTP cho số điện thoại trước khi đăng ký.', 'error');
+  if (!/^\d{6}$/.test(otp) || (pendingOtpPhone && pendingOtpPhone !== phone)) {
+    showToast('Vui lòng lấy mã OTP cho số điện thoại này và nhập đủ 6 số trước khi đăng ký.', 'error');
     return;
   }
-  if (accounts.some((a) => a.email === email || normalizeVnPhone(a.phone) === phone)) {
-    showToast('Email hoặc số điện thoại này đã được đăng ký.', 'error');
+  if (pendingOtpExpiresAt && Date.now() > pendingOtpExpiresAt) {
+    otpVerifiedForPhone = '';
+    showToast('Mã OTP đã hết hạn. Vui lòng lấy mã mới rồi đăng ký lại.', 'error');
+    return;
+  }
+  if (typeof TEAMUP_AUTH_API === 'undefined') {
+    showToast('Không tải được auth-api.js.', 'error');
     return;
   }
 
-  // CHÚ Ý: Bản này lưu tài khoản cục bộ trên trình duyệt (không thu/lưu ảnh CCCD gốc).
-  const newAccount = {
-    id: 'u-' + Date.now(),
-    fullName,
-    email,
-    phone,
-    passwordDemo: encodePasswordDemo(password),
-    sport: sportLabel(sport),
-    level,
-    phoneVerified: true,
-    verificationLevel: 'phone_verified',
-    trustScore: 100,
-    joinedAt: new Date().toISOString(),
-  };
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const res = await TEAMUP_AUTH_API.register({
+      phone,
+      email,
+      password,
+      display_name: fullName,
+      default_skill_level: toSkillCode(level),
+      otp,
+      remember_me: true,
+    });
+    applyWorkerAuthSession(res.user, res.session, { sport: sportLabel(sport) });
+    pendingOtpCode = null;
+    pendingOtpPhone = '';
+    pendingOtpExpiresAt = 0;
+    otpVerifiedForPhone = '';
 
-  accounts.push(newAccount);
-  safeWriteJson(STORAGE_KEYS.ACCOUNTS, accounts);
-  session = {
-    id: newAccount.id,
-    fullName: newAccount.fullName,
-    email: newAccount.email,
-    phone: newAccount.phone,
-    sport: newAccount.sport,
-    level: newAccount.level,
-    phoneVerified: true,
-    verificationLevel: 'phone_verified',
-    trustScore: newAccount.trustScore,
-  };
-  safeWriteJson(STORAGE_KEYS.SESSION, session);
-  pendingOtpCode = null;
-  pendingOtpPhone = '';
-  otpVerifiedForPhone = '';
-
-  closeAuthModal();
-  renderHeaderAuth();
-  renderProfile();
-  showToast(`Chào mừng ${fullName} gia nhập TEAMUP!`);
+    closeAuthModal();
+    renderHeaderAuth();
+    renderProfile();
+    await fetchWorkerMatches({ silent: true });
+    showToast(`Chào mừng ${session.fullName} gia nhập TEAMUP!`);
+  } catch (err) {
+    if (String(err?.code || '').includes('OTP')) {
+      otpVerifiedForPhone = '';
+    }
+    showToast(err.message || 'Không thể đăng ký tài khoản.', 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
-function handleLoginAccount(event) {
+async function handleLoginAccount(event) {
   event.preventDefault();
   const rawIdentifier = (document.getElementById('loginIdentifier')?.value || '').trim();
-  const emailIdentifier = rawIdentifier.toLowerCase();
-  const phoneIdentifier = normalizeVnPhone(rawIdentifier);
+  const phoneCandidate = normalizeVnPhone(rawIdentifier);
+  const identifier = VN_PHONE_REGEX.test(phoneCandidate)
+    ? phoneCandidate
+    : rawIdentifier.toLowerCase();
   const password = document.getElementById('loginPassword')?.value || '';
-  const encoded = encodePasswordDemo(password);
+  const submitBtn = event.target?.querySelector?.('button[type="submit"]');
 
-  const matched = accounts.find((a) => {
-    const idOk = a.email === emailIdentifier || (phoneIdentifier && normalizeVnPhone(a.phone) === phoneIdentifier);
-    return idOk && a.passwordDemo === encoded;
-  });
-  if (!matched) {
-    showToast('Sai tài khoản hoặc mật khẩu. Hãy kiểm tra lại hoặc đăng ký mới.', 'error');
+  if (!identifier || !password) {
+    showToast('Vui lòng nhập Email/SĐT và mật khẩu.', 'error');
+    return;
+  }
+  if (typeof TEAMUP_AUTH_API === 'undefined') {
+    showToast('Không tải được auth-api.js.', 'error');
     return;
   }
 
-  session = {
-    id: matched.id,
-    fullName: matched.fullName,
-    email: matched.email,
-    phone: normalizeVnPhone(matched.phone),
-    sport: matched.sport,
-    level: matched.level,
-    phoneVerified: Boolean(matched.phoneVerified),
-    verificationLevel: matched.verificationLevel || (matched.phoneVerified ? 'phone_verified' : 'unverified'),
-    trustScore: matched.trustScore || 100,
-  };
-  safeWriteJson(STORAGE_KEYS.SESSION, session);
-  closeAuthModal();
-  renderHeaderAuth();
-  renderProfile();
-  showToast(`Đăng nhập thành công: ${session.fullName}`);
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const res = await TEAMUP_AUTH_API.login({
+      identifier,
+      password,
+      remember_me: true,
+    });
+    applyWorkerAuthSession(res.user, res.session);
+    closeAuthModal();
+    renderHeaderAuth();
+    renderProfile();
+    await fetchWorkerMatches({ silent: true });
+
+    if (res?.needs_phone_verification || !session.phoneVerified) {
+      showToast('Đăng nhập thành công! Hãy xác minh SĐT trong Hồ sơ để tạo/tham gia nhóm.', 'info');
+      switchTab('profile');
+    } else {
+      showToast(`Đăng nhập thành công: ${session.fullName}`);
+    }
+  } catch (err) {
+    showToast(err.message || 'Sai tài khoản hoặc mật khẩu.', 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
-function sendProfileOtp() {
+async function sendProfileOtp() {
   if (!session) return;
   const phone = normalizeVnPhone(session.phone);
   const status = document.getElementById('profileOtpStatus');
@@ -1180,48 +1268,74 @@ function sendProfileOtp() {
     showToast(`Vui lòng chờ ${remain} giây trước khi gửi lại mã.`, 'info');
     return;
   }
-  profileOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-  profileOtpExpiresAt = Date.now() + OTP_TTL_MS;
-  profileOtpCooldownUntil = Date.now() + OTP_COOLDOWN_MS;
-  if (status) {
-    status.textContent = `Mã OTP thử nghiệm: ${profileOtpCode} (hiệu lực 2 phút).`;
-    status.className = 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
+  if (!session.accessToken || typeof TEAMUP_AUTH_API === 'undefined') {
+    showToast('Vui lòng đăng nhập lại để đồng bộ với máy chủ.', 'error');
+    return;
   }
-  showToast(`Mã OTP thử nghiệm: ${profileOtpCode}`, 'info');
+  try {
+    const res = await TEAMUP_AUTH_API.sendOtp(phone, 'verify_phone');
+    const ttlSec = Number(res?.expires_in_seconds || 60);
+    const cdSec = Number(res?.resend_after_seconds || 15);
+    profileOtpCode = res?.demo_otp || null;
+    profileOtpExpiresAt = Date.now() + ttlSec * 1000;
+    profileOtpCooldownUntil = Date.now() + cdSec * 1000;
+    if (status) {
+      status.textContent = res?.demo_otp
+        ? `Mã OTP demo: ${res.demo_otp} (hiệu lực ${ttlSec} giây).`
+        : (res?.message || `Đã gửi mã OTP (hiệu lực ${ttlSec} giây).`);
+      status.className = 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
+    }
+    showToast(res?.demo_otp ? `Mã OTP demo: ${res.demo_otp}` : 'Đã gửi mã OTP!', 'info');
+  } catch (err) {
+    if (status) {
+      status.textContent = err.message || 'Không thể gửi mã OTP.';
+      status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
+    }
+    showToast(err.message || 'Không thể gửi mã OTP.', 'error');
+  }
 }
 
-function verifyProfileOtp() {
+async function verifyProfileOtp() {
   if (!session) return;
+  const phone = normalizeVnPhone(session.phone);
   const entered = (document.getElementById('profileOtpInput')?.value || '').trim();
   const status = document.getElementById('profileOtpStatus');
-  if (!profileOtpCode || Date.now() > profileOtpExpiresAt) {
+  if (!/^\d{6}$/.test(entered)) {
     if (status) {
-      status.textContent = 'Chưa có mã hoặc mã đã hết hạn. Vui lòng bấm "Lấy mã thử".';
+      status.textContent = 'Vui lòng nhập đủ 6 chữ số OTP.';
       status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
     }
     return;
   }
-  if (entered !== profileOtpCode) {
-    if (status) {
-      status.textContent = 'Mã OTP không khớp.';
-      status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
-    }
+  if (!session.accessToken || typeof TEAMUP_AUTH_API === 'undefined') {
+    showToast('Vui lòng đăng nhập lại để đồng bộ với máy chủ.', 'error');
     return;
   }
-
-  session.phoneVerified = true;
-  session.verificationLevel = 'phone_verified';
-  safeWriteJson(STORAGE_KEYS.SESSION, session);
-  const idx = accounts.findIndex((a) => a.id === session.id);
-  if (idx !== -1) {
-    accounts[idx].phoneVerified = true;
-    accounts[idx].verificationLevel = 'phone_verified';
-    safeWriteJson(STORAGE_KEYS.ACCOUNTS, accounts);
+  try {
+    const res = await TEAMUP_AUTH_API.verifyPhone({ phone, otp: entered });
+    if (res?.user) {
+      applyWorkerAuthSession(res.user, {
+        token: session.accessToken,
+        remember_me: session.rememberMe,
+        expires_at: session.tokenExpiresAt,
+      });
+    } else {
+      session.phoneVerified = true;
+      session.phone_verified = true;
+      session.verificationLevel = 'phone_verified';
+      saveSharedSession(session);
+    }
+    profileOtpCode = null;
+    renderHeaderAuth();
+    renderProfile();
+    showToast('Đã xác minh số điện thoại tài khoản!');
+  } catch (err) {
+    if (status) {
+      status.textContent = err.message || 'Mã OTP không khớp hoặc đã hết hạn.';
+      status.className = 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
+    }
+    showToast(err.message || 'Xác minh OTP thất bại.', 'error');
   }
-  profileOtpCode = null;
-  renderHeaderAuth();
-  renderProfile();
-  showToast('Đã xác minh số điện thoại tài khoản!');
 }
 
 function resetChangePhoneState() {
@@ -1511,19 +1625,31 @@ async function confirmChangePhone() {
   showToast(`Đã đổi số điện thoại sang ${newPhone}!`);
 }
 
-function logoutAccount() {
+async function logoutAccount() {
+  if (session?.accessToken && typeof TEAMUP_AUTH_API !== 'undefined') {
+    try {
+      await TEAMUP_AUTH_API.logout();
+    } catch {
+      // Vẫn xóa phiên cục bộ nếu token đã hết hạn hoặc lỗi mạng
+    }
+  }
   session = null;
   resetChangePhoneState();
-  localStorage.removeItem(STORAGE_KEYS.SESSION);
-  sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+  if (typeof saveSharedSession === 'function') {
+    saveSharedSession(null);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+  }
   renderHeaderAuth();
   renderProfile();
+  await fetchWorkerMatches({ silent: true });
   showToast('Đã đăng xuất tài khoản.', 'info');
 }
 
 function ensureVerifiedSessionForAction(actionLabel = 'thao tác này') {
-  if (!session) {
-    showToast(`Vui lòng đăng nhập để ${actionLabel}.`, 'info');
+  if (!session || !session.accessToken) {
+    showToast(`Vui lòng đăng nhập lại để ${actionLabel}.`, 'info');
     openAuthModal('login');
     return false;
   }
@@ -3476,8 +3602,8 @@ function renderProfile() {
             </div>
             <p class="text-[10px] text-slate-400 leading-relaxed">Bắt buộc nhập mã OTP (demo) của số điện thoại mới. Số mới không được trùng với tài khoản khác.</p>
           </div>
-          <div class="flex justify-between"><span class="text-slate-500">Môn sở trường</span><span class="font-bold">${escapeHtml(sportLabel(session.sport))}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Trình độ</span><span class="font-bold">${escapeHtml(skillLabel(session.level))}</span></div>
+         <div class="flex justify-between"><span class="text-slate-500">Môn sở trường</span><span class="font-bold">${session.sport ? escapeHtml(sportLabel(session.sport)) : 'Chưa chọn'}</span></div>
+         <div class="flex justify-between"><span class="text-slate-500">Trình độ</span><span class="font-bold">${escapeHtml(skillLabel(session.level || session.defaultSkillLevel))}</span></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-2">

@@ -44,60 +44,120 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <link rel="stylesheet" href="./keo.css?v=7" />
+  <link rel="stylesheet" href="./keo.css?v=8" />
 </head>
 <body>
- <header class="site-header">
-  <div class="container header-inner">
-    <a href="./index.html" class="brand">
-      <div class="brand-badge">TU</div>
-      <div>
-        <div class="brand-name"><span class="brand-team">TEAM</span><span class="brand-up">UP</span></div>
-        <div class="brand-tagline">FIND YOUR TEAM</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Brand Logo đồng bộ SVG với index.html -->
+      <a href="./index.html" class="brand brand-logo-wrap" aria-label="Về trang chủ TEAMUP">
+        <div class="brand-logo-svg">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tuRingGrad" x1="18" y1="98" x2="102" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#161B64" />
+                <stop offset="52%" stop-color="#9A1F63" />
+                <stop offset="100%" stop-color="#FF2E63" />
+              </linearGradient>
+              <linearGradient id="tuTGrad" x1="14" y1="36" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#161B64" />
+                <stop offset="58%" stop-color="#3C2373" />
+                <stop offset="100%" stop-color="#FF2E63" />
+              </linearGradient>
+              <linearGradient id="tuRunGrad" x1="48" y1="28" x2="96" y2="86" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF2E63" />
+                <stop offset="55%" stop-color="#D11F60" />
+                <stop offset="100%" stop-color="#161B64" />
+              </linearGradient>
+            </defs>
+            <path d="M36 22A44 44 0 0 1 88 26" stroke="url(#tuRingGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M101 52A44 44 0 0 1 54 103" stroke="url(#tuRingGrad)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M29 93A44 44 0 0 1 17 50" stroke="#161B64" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M18 42C18 39.8 19.8 38 22 38H74L66 49H56L36 98L56 76L67 49H84L76 61H65L40 99L35 103L47 52H26L18 42Z" fill="url(#tuTGrad)" />
+            <circle cx="84" cy="34" r="8.5" fill="#161B64" />
+            <path d="M53 51L72 41L86 46C92 49 94 57 90 64L83 73L97 80L78 96L74 91L85 81L69 75C63 72 62 65 65 60L71 53L56 57L53 51Z" fill="url(#tuRunGrad)" />
+            <path d="M86 55L103 61L112 49L114 52L104 68L85 63L86 55Z" fill="#161B64" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name"><span class="brand-team">TEAM</span><span class="brand-up">UP</span></div>
+          <div class="brand-tagline">FIND YOUR TEAM</div>
+        </div>
+      </a>
+
+      <!-- Menu đồng bộ với index.html (Desktop >= 1024px) -->
+      <nav class="header-nav" aria-label="Điều hướng chính">
+        <a href="./index.html?tab=home" class="nav-desktop-link">
+          <i class="fa-solid fa-house"></i> Trang chủ
+        </a>
+        <a href="./keo.html" class="nav-desktop-link nav-pill-active">
+          <i class="fa-solid fa-calendar-days"></i> Lịch chơi
+        </a>
+        <a href="./index.html?tab=venues" class="nav-desktop-link">
+          <i class="fa-solid fa-location-dot"></i> Khám phá sân
+        </a>
+        <a href="./index.html?tab=tournaments" class="nav-desktop-link">
+          <i class="fa-solid fa-trophy"></i> Giải đấu
+        </a>
+        <a href="./index.html?tab=shop" class="nav-desktop-link">
+          <i class="fa-solid fa-bag-shopping"></i> Cửa hàng
+        </a>
+        <a href="./index.html?tab=profile" class="nav-desktop-link">
+          <i class="fa-solid fa-user"></i> Hồ sơ
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btnToggleDark" class="btn btn-icon-round" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <div id="headerAuthArea"></div>
+        <button type="button" id="btnRefresh" class="btn btn-ghost btn-sm" title="Làm mới danh sách">
+          Làm mới
+        </button>
+        <button type="button" id="btnOpenCreate" class="btn btn-primary btn-sm">
+          + Tạo nhóm
+        </button>
       </div>
-    </a>
-
-    <!-- Menu đồng bộ với index.html -->
-    <nav class="header-nav" aria-label="Điều hướng chính">
-      <a href="./index.html?tab=home" class="nav-desktop-link">
-        <i class="fa-solid fa-house"></i> Trang chủ
-      </a>
-      <a href="./keo.html" class="nav-desktop-link nav-pill-active">
-        <i class="fa-solid fa-calendar-days"></i> Lịch chơi
-      </a>
-      <a href="./index.html?tab=venues" class="nav-desktop-link">
-        <i class="fa-solid fa-location-dot"></i> Khám phá sân
-      </a>
-      <a href="./index.html?tab=tournaments" class="nav-desktop-link">
-        <i class="fa-solid fa-trophy"></i> Giải đấu
-      </a>
-      <a href="./index.html?tab=shop" class="nav-desktop-link">
-        <i class="fa-solid fa-bag-shopping"></i> Cửa hàng
-      </a>
-      <a href="./index.html?tab=profile" class="nav-desktop-link">
-        <i class="fa-solid fa-user"></i> Hồ sơ
-      </a>
-    </nav>
-
-    <div class="header-actions">
-      <button type="button" id="btnToggleDark" class="btn btn-icon-round" title="Đổi giao diện Sáng / Tối">
-        <i id="darkModeIcon" class="fa-solid fa-moon"></i>
-      </button>
-      <div id="headerAuthArea"></div>
-      <button type="button" id="btnRefresh" class="btn btn-ghost btn-sm" title="Làm mới danh sách">
-        Làm mới
-      </button>
-      <button type="button" id="btnOpenCreate" class="btn btn-primary btn-sm">
-        + Tạo nhóm
-      </button>
     </div>
-  </div>
-</header>
+
+    <!-- Thanh điều hướng mobile đồng bộ với index.html (< 1024px) -->
+    <div class="mobile-nav-strip no-scrollbar" aria-label="Điều hướng di động">
+      <div class="mobile-nav-inner">
+        <a href="./index.html?tab=home" class="nav-mobile-link">
+          <i class="fa-solid fa-house"></i> Trang chủ
+        </a>
+        <a href="./keo.html" class="nav-mobile-link nav-pill-active">
+          <i class="fa-solid fa-calendar-days"></i> Lịch chơi
+        </a>
+        <a href="./index.html?tab=venues" class="nav-mobile-link">
+          <i class="fa-solid fa-location-dot"></i> Sân bãi
+        </a>
+        <a href="./index.html?tab=tournaments" class="nav-mobile-link">
+          <i class="fa-solid fa-trophy"></i> Giải đấu
+        </a>
+        <a href="./index.html?tab=shop" class="nav-mobile-link">
+          <i class="fa-solid fa-bag-shopping"></i> Cửa hàng
+        </a>
+        <a href="./index.html?tab=profile" class="nav-mobile-link">
+          <i class="fa-solid fa-user"></i> Hồ sơ
+        </a>
+      </div>
+    </div>
+  </header>
 
   <main class="container main-content">
     <section class="hero">
-      <h1>Tạo nhóm nhanh, ghép đúng trình độ</h1>
-      <p>Chọn nhóm bóng đá, bóng rổ, cầu lông, pickleball, tennis hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
+      <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1400&q=80" alt="" aria-hidden="true" class="hero-bg-img" />
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-eyebrow">
+          <span class="hero-pulse-dot" aria-hidden="true"></span>
+          GHÉP ĐỘI &amp; LẬP LỊCH THỂ THAO TẠI TP.HCM
+        </div>
+        <h1>Tạo nhóm nhanh, ghép đúng trình độ</h1>
+        <p>Chọn nhóm bóng đá, bóng rổ, cầu lông, pickleball, tennis hoặc bơi lội tại TP.HCM — định vị Google Maps, liên hệ trưởng nhóm trực tiếp và chat cùng đội.</p>
+      </div>
     </section>
 
     <section class="filter-panel" aria-label="Bộ lọc nhóm">

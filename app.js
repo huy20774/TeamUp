@@ -5,7 +5,7 @@
    ===================================================================== */
 
 const TEAMUP_CONFIG = {
-  SITE_URL: 'https://huy20774.github.io/TeamUp/',
+  SITE_URL: 'https://teamupfindyourteam.github.io/TeamUp/',
   API_BASE_URL: 'https://team-up-api.huy20774.workers.dev',
   HOST_TOKENS_KEY: 'teamup_host_tokens',
   MEMBER_TOKENS_KEY: 'teamup_member_tokens',

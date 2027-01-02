@@ -293,8 +293,8 @@ function getDefaultDateTimeLocal() {
 }
 
 function splitVenueDisplay(match) {
-  const venueName = String(match.venue_name || '').trim();
-  const location = String(match.location || '').trim();
+  const venueName = cleanGoogleMapsAddress(match.venue_name || '');
+  const location = cleanGoogleMapsAddress(match.location || '');
   if (venueName) {
     return { name: venueName, address: location };
   }

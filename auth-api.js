@@ -74,6 +74,16 @@ const TEAMUP_AUTH_API = {
       body: JSON.stringify({ phone, otp }),
     }),
 
+  changePhone: ({ phone, new_phone, otp }) =>
+    apiRequest('/auth/change-phone', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: new_phone ?? phone,
+        new_phone: new_phone ?? phone,
+        otp,
+      }),
+    }),
+
   resetPassword: ({ phone, otp, new_password }) =>
     apiRequest('/auth/password/reset', {
       method: 'POST',

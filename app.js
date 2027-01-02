@@ -197,6 +197,17 @@ let profileOtpCode = null;
 let profileOtpExpiresAt = 0;
 let profileOtpCooldownUntil = 0;
 
+let isChangePhoneOpen = false;
+let changePhoneDraftValue = '';
+let changePhoneOtpCode = null;
+let changePhoneOtpTarget = '';
+let changePhoneOtpExpiresAt = 0;
+let changePhoneOtpCooldownUntil = 0;
+let changePhoneOtpStatusText = '';
+let changePhoneOtpStatusType = 'info';
+let changePhoneSending = false;
+let changePhoneSubmitting = false;
+
 let currentDealProduct = null;
 let toastTimer = null;
 
@@ -690,7 +701,9 @@ async function retryLoadWorkerMatches() {
 /* ==================== INITIALIZATION ==================== */
 function hydrateLocalState() {
   accounts = safeReadJson(STORAGE_KEYS.ACCOUNTS, []);
-  session = safeReadJson(STORAGE_KEYS.SESSION, null);
+  session = typeof loadSharedSession === 'function'
+    ? loadSharedSession()
+    : safeReadJson(STORAGE_KEYS.SESSION, null);
   matchReviews = safeReadJson(STORAGE_KEYS.REVIEWS, {});
   matchReports = safeReadJson(STORAGE_KEYS.REPORTS, {});
   tournamentRegs = safeReadJson(STORAGE_KEYS.TOURNAMENT_REGS, []);
@@ -1211,9 +1224,298 @@ function verifyProfileOtp() {
   showToast('Đã xác minh số điện thoại tài khoản!');
 }
 
+function resetChangePhoneState() {
+  isChangePhoneOpen = false;
+  changePhoneDraftValue = '';
+  changePhoneOtpCode = null;
+  changePhoneOtpTarget = '';
+  changePhoneOtpExpiresAt = 0;
+  changePhoneOtpStatusText = '';
+  changePhoneOtpStatusType = 'info';
+  changePhoneSending = false;
+  changePhoneSubmitting = false;
+}
+
+function getChangePhoneStatusClass(type = 'info') {
+  if (type === 'error') return 'text-[11px] font-bold text-rose-600 dark:text-rose-400';
+  if (type === 'success') return 'text-[11px] font-bold text-emerald-600 dark:text-emerald-400';
+  return 'text-[11px] font-bold text-brandNavy dark:text-indigo-300';
+}
+
+function setChangePhoneStatus(text, type = 'info') {
+  changePhoneOtpStatusText = text || '';
+  changePhoneOtpStatusType = type;
+  const statusEl = document.getElementById('changePhoneOtpStatus');
+  if (!statusEl) return;
+  statusEl.textContent = changePhoneOtpStatusText;
+  statusEl.className = `${getChangePhoneStatusClass(type)}${changePhoneOtpStatusText ? '' : ' hidden'}`;
+}
+
+function toggleChangePhonePanel(forceOpen) {
+  if (!session) return;
+  const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !isChangePhoneOpen;
+  isChangePhoneOpen = nextOpen;
+
+  if (!nextOpen) {
+    changePhoneDraftValue = '';
+    changePhoneOtpCode = null;
+    changePhoneOtpTarget = '';
+    changePhoneOtpExpiresAt = 0;
+    setChangePhoneStatus('', 'info');
+    const phoneInput = document.getElementById('changePhoneNewInput');
+    const otpInput = document.getElementById('changePhoneOtpInput');
+    if (phoneInput) phoneInput.value = '';
+    if (otpInput) otpInput.value = '';
+  }
+
+  const panel = document.getElementById('changePhonePanel');
+  const toggleBtn = document.getElementById('btnToggleChangePhone');
+  if (panel) panel.classList.toggle('hidden', !nextOpen);
+  if (toggleBtn) toggleBtn.textContent = nextOpen ? 'Đóng' : 'Đổi số';
+  if (nextOpen) {
+    const phoneInput = document.getElementById('changePhoneNewInput');
+    if (phoneInput) phoneInput.focus();
+  }
+}
+
+function onChangePhoneInputChange(value) {
+  changePhoneDraftValue = String(value || '');
+  const normalized = normalizeVnPhone(changePhoneDraftValue);
+  if (changePhoneOtpTarget && normalized !== changePhoneOtpTarget) {
+    setChangePhoneStatus('Số điện thoại mới đã thay đổi. Vui lòng lấy mã OTP cho số mới này.', 'info');
+  }
+}
+
+async function sendChangePhoneOtp() {
+  if (!session || changePhoneSending) return;
+  const phoneInput = document.getElementById('changePhoneNewInput');
+  const sendBtn = document.getElementById('btnSendChangePhoneOtp');
+  const newPhone = normalizeVnPhone(phoneInput ? phoneInput.value : changePhoneDraftValue);
+  changePhoneDraftValue = phoneInput ? phoneInput.value : changePhoneDraftValue;
+
+  if (!VN_PHONE_REGEX.test(newPhone)) {
+    setChangePhoneStatus('Số điện thoại mới không hợp lệ (10 chữ số di động VN).', 'error');
+    showToast('Số điện thoại mới không hợp lệ (10 số VN).', 'error');
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+
+  const currentPhone = normalizeVnPhone(session.phone || '');
+  if (currentPhone && newPhone === currentPhone && session.phoneVerified) {
+    setChangePhoneStatus('Số điện thoại mới trùng với số hiện tại của bạn.', 'error');
+    showToast('Vui lòng nhập số điện thoại khác số hiện tại.', 'error');
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+
+  if (Date.now() < changePhoneOtpCooldownUntil) {
+    const remain = Math.ceil((changePhoneOtpCooldownUntil - Date.now()) / 1000);
+    setChangePhoneStatus(`Vui lòng chờ ${remain} giây trước khi gửi lại mã OTP.`, 'info');
+    showToast(`Vui lòng chờ ${remain} giây trước khi gửi lại mã.`, 'info');
+    return;
+  }
+
+  const useWorkerAuth = Boolean(session.accessToken && typeof TEAMUP_AUTH_API !== 'undefined');
+  if (useWorkerAuth) {
+    changePhoneSending = true;
+    if (sendBtn) sendBtn.disabled = true;
+    setChangePhoneStatus('Đang tạo mã OTP cho số điện thoại mới...', 'info');
+    try {
+      const res = await TEAMUP_AUTH_API.sendOtp(newPhone, 'change_phone');
+      const ttlSec = Number(res?.expires_in_seconds || 60);
+      const cdSec = Number(res?.resend_after_seconds || 15);
+      changePhoneOtpTarget = newPhone;
+      changePhoneOtpCode = res?.demo_otp || null;
+      changePhoneOtpExpiresAt = Date.now() + ttlSec * 1000;
+      changePhoneOtpCooldownUntil = Date.now() + cdSec * 1000;
+
+      if (res?.demo_otp) {
+        setChangePhoneStatus(
+          `Mã OTP demo cho số ${newPhone}: ${res.demo_otp} (hiệu lực ${ttlSec} giây).`,
+          'info'
+        );
+        showToast(`Mã OTP demo: ${res.demo_otp}`, 'info');
+      } else {
+        setChangePhoneStatus(
+          res?.message || `Đã gửi mã OTP đến số ${newPhone} (hiệu lực ${ttlSec} giây).`,
+          'info'
+        );
+        showToast(res?.message || 'Đã gửi mã OTP!', 'info');
+      }
+    } catch (err) {
+      setChangePhoneStatus(err.message || 'Không thể gửi mã OTP.', 'error');
+      showToast(err.message || 'Không thể gửi mã OTP.', 'error');
+    } finally {
+      changePhoneSending = false;
+      if (sendBtn) sendBtn.disabled = false;
+    }
+    return;
+  }
+
+  // Chế độ tài khoản cục bộ (localStorage demo)
+  if (accounts.some((a) => a.id !== session.id && normalizeVnPhone(a.phone) === newPhone)) {
+    setChangePhoneStatus('Số điện thoại này đã được liên kết với tài khoản khác.', 'error');
+    showToast('Số điện thoại này đã được liên kết với tài khoản khác.', 'error');
+    return;
+  }
+
+  changePhoneOtpTarget = newPhone;
+  changePhoneOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+  changePhoneOtpExpiresAt = Date.now() + OTP_TTL_MS;
+  changePhoneOtpCooldownUntil = Date.now() + OTP_COOLDOWN_MS;
+  setChangePhoneStatus(
+    `Mã OTP demo cho số ${newPhone}: ${changePhoneOtpCode} (hiệu lực 2 phút).`,
+    'info'
+  );
+  showToast(`Mã OTP demo: ${changePhoneOtpCode}`, 'info');
+}
+
+async function confirmChangePhone() {
+  if (!session || changePhoneSubmitting) return;
+  const phoneInput = document.getElementById('changePhoneNewInput');
+  const otpInput = document.getElementById('changePhoneOtpInput');
+  const confirmBtn = document.getElementById('btnConfirmChangePhone');
+
+  const oldPhone = normalizeVnPhone(session.phone || '');
+  const newPhone = normalizeVnPhone(phoneInput ? phoneInput.value : changePhoneDraftValue);
+  const enteredOtp = (otpInput?.value || '').trim();
+  changePhoneDraftValue = phoneInput ? phoneInput.value : changePhoneDraftValue;
+
+  if (!VN_PHONE_REGEX.test(newPhone)) {
+    setChangePhoneStatus('Số điện thoại mới không hợp lệ (10 chữ số di động VN).', 'error');
+    showToast('Số điện thoại mới không hợp lệ.', 'error');
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+  if (oldPhone && newPhone === oldPhone && session.phoneVerified) {
+    setChangePhoneStatus('Số điện thoại mới trùng với số hiện tại của bạn.', 'error');
+    showToast('Vui lòng nhập số điện thoại khác số hiện tại.', 'error');
+    return;
+  }
+  if (!changePhoneOtpTarget || changePhoneOtpTarget !== newPhone) {
+    setChangePhoneStatus('Vui lòng bấm "Lấy mã OTP" cho số điện thoại mới này trước khi xác nhận.', 'error');
+    showToast('Hãy lấy mã OTP cho số điện thoại mới trước.', 'info');
+    return;
+  }
+  if (!/^\d{6}$/.test(enteredOtp)) {
+    setChangePhoneStatus('Mã OTP phải gồm đúng 6 chữ số.', 'error');
+    showToast('Vui lòng nhập đủ 6 số OTP.', 'error');
+    if (otpInput) otpInput.focus();
+    return;
+  }
+
+  const useWorkerAuth = Boolean(session.accessToken && typeof TEAMUP_AUTH_API !== 'undefined');
+  if (useWorkerAuth) {
+    changePhoneSubmitting = true;
+    if (confirmBtn) confirmBtn.disabled = true;
+    try {
+      const res = await TEAMUP_AUTH_API.changePhone({ phone: newPhone, otp: enteredOtp });
+      const updatedUser = res?.user;
+      if (updatedUser) {
+        const normalized = typeof normalizeAuthSession === 'function'
+          ? normalizeAuthSession(updatedUser, {
+              token: session.accessToken,
+              remember_me: session.rememberMe,
+              expires_at: session.tokenExpiresAt,
+            })
+          : null;
+        session = normalized
+          ? { ...session, ...normalized }
+          : {
+              ...session,
+              phone: updatedUser.phone || newPhone,
+              phoneVerified: Boolean(updatedUser.phone_verified),
+              phone_verified: Boolean(updatedUser.phone_verified),
+              verificationLevel: updatedUser.verification_level || session.verificationLevel,
+            };
+      } else {
+        session = {
+          ...session,
+          phone: newPhone,
+          phoneVerified: true,
+          phone_verified: true,
+        };
+      }
+
+      if (typeof saveSharedSession === 'function') {
+        saveSharedSession(session);
+      } else {
+        safeWriteJson(STORAGE_KEYS.SESSION, session);
+      }
+
+      const hostPhoneEl = document.getElementById('hostPhone');
+      if (hostPhoneEl && (!hostPhoneEl.value || normalizeVnPhone(hostPhoneEl.value) === oldPhone)) {
+        hostPhoneEl.value = newPhone;
+      }
+
+      resetChangePhoneState();
+      renderHeaderAuth();
+      renderProfile();
+      showToast(`Đã đổi số điện thoại sang ${newPhone}!`);
+    } catch (err) {
+      setChangePhoneStatus(err.message || 'Không thể đổi số điện thoại.', 'error');
+      showToast(err.message || 'Không thể đổi số điện thoại.', 'error');
+    } finally {
+      changePhoneSubmitting = false;
+      if (confirmBtn) confirmBtn.disabled = false;
+    }
+    return;
+  }
+
+  // Chế độ tài khoản cục bộ (localStorage demo)
+  if (!changePhoneOtpCode || Date.now() > changePhoneOtpExpiresAt) {
+    changePhoneOtpCode = null;
+    setChangePhoneStatus('Chưa có mã hoặc mã OTP đã hết hạn. Vui lòng bấm "Lấy mã OTP".', 'error');
+    return;
+  }
+  if (enteredOtp !== changePhoneOtpCode) {
+    setChangePhoneStatus('Mã OTP không khớp.', 'error');
+    showToast('Mã OTP không chính xác.', 'error');
+    return;
+  }
+  if (accounts.some((a) => a.id !== session.id && normalizeVnPhone(a.phone) === newPhone)) {
+    setChangePhoneStatus('Số điện thoại này đã được liên kết với tài khoản khác.', 'error');
+    showToast('Số điện thoại này đã được liên kết với tài khoản khác.', 'error');
+    return;
+  }
+
+  const nextLevel = session.verificationLevel === 'kyc_verified' ? 'kyc_verified' : 'phone_verified';
+  session = {
+    ...session,
+    phone: newPhone,
+    phoneVerified: true,
+    phone_verified: true,
+    verificationLevel: nextLevel,
+  };
+  safeWriteJson(STORAGE_KEYS.SESSION, session);
+
+  const idx = accounts.findIndex((a) => a.id === session.id);
+  if (idx !== -1) {
+    accounts[idx] = {
+      ...accounts[idx],
+      phone: newPhone,
+      phoneVerified: true,
+      verificationLevel: nextLevel,
+    };
+    safeWriteJson(STORAGE_KEYS.ACCOUNTS, accounts);
+  }
+
+  const hostPhoneEl = document.getElementById('hostPhone');
+  if (hostPhoneEl && (!hostPhoneEl.value || normalizeVnPhone(hostPhoneEl.value) === oldPhone)) {
+    hostPhoneEl.value = newPhone;
+  }
+
+  resetChangePhoneState();
+  renderHeaderAuth();
+  renderProfile();
+  showToast(`Đã đổi số điện thoại sang ${newPhone}!`);
+}
+
 function logoutAccount() {
   session = null;
+  resetChangePhoneState();
   localStorage.removeItem(STORAGE_KEYS.SESSION);
+  sessionStorage.removeItem(STORAGE_KEYS.SESSION);
   renderHeaderAuth();
   renderProfile();
   showToast('Đã đăng xuất tài khoản.', 'info');
@@ -3148,7 +3450,32 @@ function renderProfile() {
         ` : ''}
 
         <div class="space-y-2 text-xs border-t border-slate-100 dark:border-slate-800 pt-4">
-          <div class="flex justify-between"><span class="text-slate-500">Số điện thoại</span><span class="font-bold">${escapeHtml(session.phone)} ${session.phoneVerified ? '<i class="fa-solid fa-circle-check text-emerald-500 ml-0.5"></i>' : ''}</span></div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-slate-500">Số điện thoại</span>
+            <span class="font-bold flex items-center gap-1.5 min-w-0">
+              <span class="truncate">${escapeHtml(session.phone || 'Chưa cập nhật')} ${session.phoneVerified ? '<i class="fa-solid fa-circle-check text-emerald-500 ml-0.5"></i>' : ''}</span>
+              <button id="btnToggleChangePhone" type="button" onclick="toggleChangePhonePanel()" class="text-[11px] font-bold text-brandNavy dark:text-indigo-300 hover:underline shrink-0">${isChangePhoneOpen ? 'Đóng' : 'Đổi số'}</button>
+            </span>
+          </div>
+          <div id="changePhonePanel" class="${isChangePhoneOpen ? '' : 'hidden'} rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800 dark:text-slate-100">Đổi số điện thoại</span>
+              <button type="button" onclick="toggleChangePhonePanel(false)" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Đóng khung đổi số">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <input id="changePhoneNewInput" type="tel" inputmode="numeric" maxlength="15" value="${escapeHtml(changePhoneDraftValue)}" oninput="onChangePhoneInputChange(this.value)" placeholder="Nhập SĐT mới (10 số VN)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-brandNavy/30" />
+            <div class="flex gap-2">
+              <input id="changePhoneOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã OTP 6 số" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-brandNavy/30" />
+              <button id="btnSendChangePhoneOtp" type="button" onclick="sendChangePhoneOtp()" class="px-3 py-2 rounded-xl bg-brandNavy hover:bg-brandNavyDark text-white font-bold shrink-0 whitespace-nowrap disabled:opacity-60">Lấy mã OTP</button>
+            </div>
+            <div id="changePhoneOtpStatus" class="${escapeHtml(getChangePhoneStatusClass(changePhoneOtpStatusType))}${changePhoneOtpStatusText ? '' : ' hidden'}">${escapeHtml(changePhoneOtpStatusText)}</div>
+            <div class="flex gap-2 pt-0.5">
+              <button id="btnConfirmChangePhone" type="button" onclick="confirmChangePhone()" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold disabled:opacity-60">Xác nhận đổi số</button>
+              <button type="button" onclick="toggleChangePhonePanel(false)" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold">Hủy</button>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed">Bắt buộc nhập mã OTP (demo) của số điện thoại mới. Số mới không được trùng với tài khoản khác.</p>
+          </div>
           <div class="flex justify-between"><span class="text-slate-500">Môn sở trường</span><span class="font-bold">${escapeHtml(sportLabel(session.sport))}</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Trình độ</span><span class="font-bold">${escapeHtml(skillLabel(session.level))}</span></div>
         </div>

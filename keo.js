@@ -1546,6 +1546,26 @@ function readSharedSession() {
   } catch {
     return null;
   }
+  function prefillCreateHostFields() {
+  const s = readSharedSession();
+  const u = s?.user || s;
+  if (!u || typeof u !== 'object') return;
+
+  const name = String(u.display_name || u.fullName || u.full_name || u.name || '').trim();
+  const rawPhone = String(u.phone || u.phone_number || u.contact || '').trim();
+  const phone = rawPhone ? normalizeVnPhone(rawPhone) : '';
+  const rawSkill = String(
+    u.default_skill_level || u.defaultSkillLevel || u.skill_level || u.skillLevel || ''
+  ).trim().toLowerCase();
+
+  if (name && !els.cHostName.value.trim()) els.cHostName.value = name;
+  if (phone && !els.cHostContact.value.trim()) {
+    els.cHostContact.value = phone;
+    updatePhoneHint(els.cHostContact, els.cHostPhoneHint);
+  }
+  if (['beginner', 'intermediate', 'advanced'].includes(rawSkill)) {
+    els.cHostSkill.value = rawSkill;
+  }
 }
 
 function getAuthAccessToken() {
@@ -2807,6 +2827,7 @@ els.btnOpenCreate.addEventListener('click', () => {
   updateVenueMismatchWarning();
   updateVenueSportWarning();
   loadLocalVenues();
+  prefillCreateHostFields();
   openModal(els.createModal);
 });
 els.btnCloseCreate.addEventListener('click', () => closeModal(els.createModal));

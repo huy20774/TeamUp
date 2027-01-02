@@ -215,9 +215,9 @@ const els = {
   btnConfirmProceed: document.getElementById('btnConfirmProceed'),
   toast: document.getElementById('toast'),
   btnToggleDark: document.getElementById('btnToggleDark'),
-darkModeIcon: document.getElementById('darkModeIcon'),
-themeColorMeta: document.getElementById('themeColorMeta'),
-headerAuthArea: document.getElementById('headerAuthArea'),
+  darkModeIcon: document.getElementById('darkModeIcon'),
+  themeColorMeta: document.getElementById('themeColorMeta'),
+  headerAuthArea: document.getElementById('headerAuthArea'),
 };
 
 function escapeHtml(value) {
@@ -347,13 +347,14 @@ function updatePhoneHint(inputEl, hintEl) {
 
 function cleanGoogleMapsAddress(raw = '') {
   return String(raw || '')
+    .normalize('NFC')
     // Lọc câu mô tả mặc định tiếng Việt của Google Maps (kể cả khi dính sát số nhà)
     .replace(/tìm\s*kiếm\s*các\s*doanh\s*nghiệp\s*địa\s*phương\s*,?\s*xem\s*bản\s*đồ\s*và\s*tìm\s*/gi, '')
     .replace(/\s*chỉ\s*đường\s*trên\s*google\s*maps\.?/gi, '')
     // Dự phòng nếu Google Maps trả mô tả tiếng Anh
     .replace(/find\s+local\s+businesses\s*,?\s*view\s+maps\s+and\s+get\s+driving\s+directions\s+in\s+google\s+maps\.?/gi, '')
     .replace(/^\s*[,·•\-–—|]+\s*|\s*[,·•\-–—|]+\s*$/g, '')
-    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -1232,8 +1233,10 @@ function renderVenueSuggestions(menuEl, items, mode) {
 
   menuEl.innerHTML = items
     .map((item, idx) => {
-      const primary = item.name || item.address || 'Sân thể thao';
-      const secondary = item.name ? item.address || item.district || 'TP. Hồ Chí Minh' : item.district || 'TP. Hồ Chí Minh';
+      const cleanName = cleanGoogleMapsAddress(item.name);
+      const cleanAddr = cleanGoogleMapsAddress(item.address);
+      const primary = cleanName || cleanAddr || 'Sân thể thao';
+      const secondary = cleanName ? cleanAddr || item.district || 'TP. Hồ Chí Minh' : item.district || 'TP. Hồ Chí Minh';
       const badgeLabel = VENUE_SOURCE_LABELS[item.source] || '';
       const badgeCls =
         item.source === 'd1'
@@ -1298,8 +1301,10 @@ async function fetchVenueSuggestions(query, mode) {
 }
 
 function selectVenueSuggestion(item) {
-  if (item.name) els.cVenueName.value = item.name;
-  if (item.address) els.cVenueAddr.value = item.address;
+  const cleanName = cleanGoogleMapsAddress(item.name);
+  const cleanAddr = cleanGoogleMapsAddress(item.address);
+  if (cleanName) els.cVenueName.value = cleanName;
+  if (cleanAddr) els.cVenueAddr.value = cleanAddr;
   if (item.maps_url && !els.cMapsUrl.value.trim() && isSafeMapsUrl(item.maps_url)) {
     els.cMapsUrl.value = item.maps_url;
   }
@@ -1333,7 +1338,7 @@ function selectVenueSuggestion(item) {
   };
   state.clientEditedAfterMapsPick = false;
 
-  autoPickDistrictFromText(`${item.district || ''} ${item.address || ''}`);
+  autoPickDistrictFromText(`${item.district || ''} ${cleanAddr}`);
   updateSearchMapsShortcut();
   hideAllVenueSuggestions();
   const addrWarn = updateVenueMismatchWarning();
@@ -1384,8 +1389,10 @@ async function handleResolveMapsLink() {
       return;
     }
 
-    if (data.name) els.cVenueName.value = data.name;
-    if (data.address) els.cVenueAddr.value = data.address;
+    const cleanName = cleanGoogleMapsAddress(data.name);
+    const cleanAddr = cleanGoogleMapsAddress(data.address);
+    if (cleanName) els.cVenueName.value = cleanName;
+    if (cleanAddr) els.cVenueAddr.value = cleanAddr;
     if (data.lat !== null && data.lng !== null && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
       els.cLat.value = String(data.lat);
       els.cLng.value = String(data.lng);
@@ -1401,8 +1408,8 @@ async function handleResolveMapsLink() {
         : null;
     const resolvedLng = resolvedLat !== null ? Number(data.lng) : null;
     state.resolvedVenueSnapshot = {
-      name: String(data.name || '').trim(),
-      address: String(data.address || '').trim(),
+      name: cleanName,
+      address: cleanAddr,
       district: Array.isArray(data.detectedDistricts) && data.detectedDistricts.length === 1
         ? data.detectedDistricts[0]
         : '',
@@ -1413,7 +1420,7 @@ async function handleResolveMapsLink() {
     };
     state.clientEditedAfterMapsPick = false;
 
-    autoPickDistrictFromText(`${data.name || ''} ${data.address || ''}`);
+    autoPickDistrictFromText(`${cleanName} ${cleanAddr}`);
     updateSearchMapsShortcut();
     hideAllVenueSuggestions();
     const addrWarn = updateVenueMismatchWarning();
@@ -1440,7 +1447,7 @@ async function handleResolveMapsLink() {
         '⚠ Đã lấy thông tin từ link, nhưng địa chỉ/quận chưa khớp với lựa chọn hiện tại.';
       els.venueGeoStatus.className = 'field-hint warn';
       els.venueGeoStatus.textContent =
-        data.addressMissing
+        data.addressMissing || !cleanAddr
           ? 'Link chưa kèm địa chỉ chi tiết — hãy tự nhập Địa chỉ sân và kiểm tra cảnh báo vàng bên dưới.'
           : 'Hãy kiểm tra cảnh báo vàng bên dưới hoặc đổi lại Quận/Huyện.';
     } else {
@@ -2447,8 +2454,10 @@ async function handleCreateSubmit(event) {
 
   const hostPhone = normalizeVnPhone(els.cHostContact.value);
   const mapsUrl = els.cMapsUrl.value.trim();
-  const venueName = els.cVenueName.value.trim();
-  const venueAddr = els.cVenueAddr.value.trim();
+  const venueName = cleanGoogleMapsAddress(els.cVenueName.value);
+  const venueAddr = cleanGoogleMapsAddress(els.cVenueAddr.value);
+  if (els.cVenueName.value.trim() !== venueName) els.cVenueName.value = venueName;
+  if (els.cVenueAddr.value.trim() !== venueAddr) els.cVenueAddr.value = venueAddr;
   const lat = els.cLat.value !== '' ? Number(els.cLat.value) : null;
   const lng = els.cLng.value !== '' ? Number(els.cLng.value) : null;
   const venueSource = els.cVenueSource.value || 'user';
@@ -2509,9 +2518,16 @@ async function handleCreateSubmit(event) {
     els.createError.classList.remove('hidden');
     return;
   }
-  if (!Number.isInteger(payload.fee) || payload.fee < 0 || payload.fee > 10000000) {
+  if (!Number.isInteger(payload.fee) || payload.fee < 0) {
     els.createError.textContent = 'Phí tham gia phải là số nguyên >= 0.';
     els.createError.classList.remove('hidden');
+    els.cFee.focus();
+    return;
+  }
+  if (payload.fee > 10000000) {
+    els.createError.textContent = 'Phí / người tối đa là 10.000.000đ.';
+    els.createError.classList.remove('hidden');
+    els.cFee.focus();
     return;
   }
 
@@ -2534,8 +2550,8 @@ async function handleCreateSubmit(event) {
         const cLat = checkRes.lat !== null && Number.isFinite(Number(checkRes.lat)) ? Number(checkRes.lat) : null;
         const cLng = cLat !== null && Number.isFinite(Number(checkRes.lng)) ? Number(checkRes.lng) : null;
         state.resolvedVenueSnapshot = {
-          name: String(checkRes.name || '').trim(),
-          address: String(checkRes.address || '').trim(),
+          name: cleanGoogleMapsAddress(checkRes.name),
+          address: cleanGoogleMapsAddress(checkRes.address),
           district: Array.isArray(checkRes.detectedDistricts) && checkRes.detectedDistricts.length === 1
             ? checkRes.detectedDistricts[0]
             : '',
@@ -2999,17 +3015,7 @@ els.detailContent.addEventListener('click', async (e) => {
 
 // Khởi động
 (function init() {
-  populateSportSelects();
-  populateDistrictSelects();
-  els.cStartTime.value = getDefaultDateTimeLocal();
-  updateSearchMapsShortcut();
-  loadMatches();
-  const initialMatchId = new URLSearchParams(window.location.search).get('match');
-  if (initialMatchId && /^\d+$/.test(initialMatchId)) {
-    openMatchDetail(Number(initialMatchId), { updateUrl: false });
-  }
-})();
-applySavedDarkMode();
+  applySavedDarkMode();
   renderHeaderAuthBadge();
 
   if (els.btnToggleDark) {
@@ -3031,3 +3037,14 @@ applySavedDarkMode();
     applySavedDarkMode();
     renderHeaderAuthBadge();
   });
+
+  populateSportSelects();
+  populateDistrictSelects();
+  els.cStartTime.value = getDefaultDateTimeLocal();
+  updateSearchMapsShortcut();
+  loadMatches();
+  const initialMatchId = new URLSearchParams(window.location.search).get('match');
+  if (initialMatchId && /^\d+$/.test(initialMatchId)) {
+    openMatchDetail(Number(initialMatchId), { updateUrl: false });
+  }
+})();

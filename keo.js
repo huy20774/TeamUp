@@ -1546,6 +1546,7 @@ function readSharedSession() {
   } catch {
     return null;
   }
+} 
   function prefillCreateHostFields() {
   const s = readSharedSession();
   const u = s?.user || s;

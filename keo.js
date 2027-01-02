@@ -1954,7 +1954,7 @@ async function loadMatches({ silent = false } = {}) {
 }
 
 // --- Chi tiết nhóm & Liên hệ phân quyền ---
-function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
+function renderParticipantItem(p, isViewerHost, isViewerParticipant, matchStatus = '') {
   let contactHtml = '';
   if (p.can_contact && p.contact && isViewerParticipant) {
     const phone = normalizeVnPhone(p.contact);
@@ -1980,7 +1980,10 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
     isViewerHost && !p.is_host
       ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete-participant" data-pid="${p.id}">Xóa</button>`
       : '';
-
+const leaveBtn =
+  p.is_self && !p.is_host && matchStatus !== 'done' && matchStatus !== 'cancelled'
+    ? `<button type="button" class="btn btn-danger btn-sm" data-action="leave-match">Rời đội</button>`
+    : '';
   return `
     <div class="participant-item">
       <div class="participant-main">
@@ -1993,9 +1996,11 @@ function renderParticipantItem(p, isViewerHost, isViewerParticipant) {
         </div>
         ${p.note ? `<div class="participant-note">${escapeHtml(p.note)}</div>` : ''}
       </div>
-      <div class="participant-actions">
-        ${contactHtml}
-        ${removeBtn}
+        <div class="participant-actions">
+      ${contactHtml}
+      ${removeBtn}
+      ${leaveBtn}
+    </div>
       </div>
     </div>
   `;
@@ -2046,9 +2051,9 @@ function renderDetailModal(detail) {
 
   els.detailModalTitle.textContent = match.title;
 
-  const participantHtml = participants.length
-    ? participants.map((p) => renderParticipantItem(p, isViewerHost, isParticipant)).join('')
-    : '<p class="stats-text">Chưa có thành viên tham gia.</p>';
+ const participantHtml = participants.length
+  ? participants.map((p) => renderParticipantItem(p, isViewerHost, isParticipant, match.status)).join('')
+  : '<p class="stats-text">Chưa có thành viên tham gia.</p>';
 
   const joinSectionHtml = isParticipant
     ? `<div class="detail-section"><div class="banner" style="background:var(--ok-bg); color:var(--ok-text); border-color:#bde7cf; margin-bottom:0;">Bạn đã tham gia nhóm này${isViewerHost ? ' · Trưởng nhóm' : ''}.</div></div>`
@@ -2301,8 +2306,25 @@ async function openMatchDetail(matchId, { updateUrl = true } = {}) {
 
 // --- Chat polling ---
 function appendChatMessageEl(container, msg) {
-  const isMine = Number(msg.participant_id) === Number(state.chatViewerPid);
   const div = document.createElement('div');
+  const isSystem = Boolean(msg.is_system) || msg.message_type === 'system';
+
+  if (isSystem) {
+    const content = String(msg.content || '').trim();
+    const eventType =
+      msg.system_event ||
+      (/đã tham gia đội\.?$/i.test(content)
+        ? 'join'
+        : /đã rời đội\.?$/i.test(content)
+          ? 'leave'
+          : '');
+    div.className = `chat-msg system${eventType ? ` system-${eventType}` : ''}`;
+    div.innerHTML = `<span class="chat-system-text">${escapeHtml(content)}</span>`;
+    container.appendChild(div);
+    return;
+  }
+
+  const isMine = Number(msg.participant_id) === Number(state.chatViewerPid);
   div.className = `chat-msg${isMine ? ' mine' : ''}`;
   div.innerHTML = `
     <div class="chat-msg-meta">
@@ -3001,7 +3023,40 @@ els.detailContent.addEventListener('click', async (e) => {
     } catch (err) {
       showHostError(err.message);
     }
+} else if (action === 'leave-match') {
+    const confirmed = await openWarningConfirmModal({
+      title: 'Xác nhận rời đội',
+      lead: `Bạn có chắc chắn muốn rời khỏi nhóm "${match.title}" không?`,
+      reasons: [
+        'Slot của bạn sẽ được mở lại cho người khác đăng ký.',
+        'Bạn sẽ không còn xem được phòng chat và SĐT liên hệ trong nhóm.',
+      ],
+      note: 'Bạn vẫn có thể tham gia lại nếu nhóm đang mở và còn slot.',
+      cancelText: 'Ở lại',
+      proceedText: 'Xác nhận rời đội',
+    });
+    if (!confirmed) return;
+
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = 'Đang rời...';
+    try {
+      await apiRequest(`/matches/${match.id}/leave`, {
+        method: 'POST',
+        headers: getAuthHeaders(match.id),
+      });
+      stopChatPolling();
+      saveMemberToken(match.id, '');
+      showToast('Bạn đã rời khỏi đội.');
+      await openMatchDetail(match.id);
+      await loadMatches({ silent: true });
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = oldText;
+      showToast(err.message || 'Không thể rời đội lúc này.');
+    }
   } else if (action === 'delete-participant') {
+    
     const pid = Number(btn.dataset.pid);
     if (!window.confirm('Xóa thành viên này khỏi nhóm?')) return;
     try {

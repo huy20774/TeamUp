@@ -15,747 +15,745 @@
     "lat": 10.8462131,
     "lng": 106.7608368,
     "note": "Đóng cửa 23:00"
+  },
+  {
+    "id": "bd-kaly-thu-duc",
+    "name": "Sân cỏ nhân tạo Kaly",
+    "aliases": [
+      "Kaly",
+      "Sân Kaly",
+      "Sân bóng Kaly",
+      "Sân cỏ nhân tạo Kaly Thủ Đức"
+    ],
+    "sport": "football",
+    "district": "TP. Thủ Đức",
+    "address": "179 Đình Phong Phú, Tăng Nhơn Phú, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/kAqPBSGKmmbQE8d49",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "bd-hiep-phu-4-thu-duc",
+    "name": "Sân bóng đá Hiệp Phú 4",
+    "aliases": [
+      "Hiệp Phú 4",
+      "Sân Hiệp Phú 4",
+      "Sân bóng Hiệp Phú 4 Thủ Đức"
+    ],
+    "sport": "football",
+    "district": "TP. Thủ Đức",
+    "address": "135/2 Đình Phong Phú, Tăng Nhơn Phú, Hồ Chí Minh 720300, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/3hrK6A2CHY8PjVBs9",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-quoc-hung-arena-q8",
+    "name": "Sân bóng Quốc Hưng ARENA",
+    "aliases": [
+      "Quốc Hưng ARENA",
+      "Quốc Hưng",
+      "Sân bóng Quốc Hưng Quận 8",
+      "Sân Quốc Hưng Trung Sơn"
+    ],
+    "sport": "football",
+    "district": "Quận 8",
+    "address": "Phạm Hùng Hẻm C4, Đường Phạm Hùng, Quận 8, Gần Khu Trung Sơn, Bình Hưng, Hồ Chí Minh 739500, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/XoXJKMPeDwf7FDGt9",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-pham-hung-q8",
+    "name": "Sân bóng đá Phạm Hùng",
+    "aliases": [
+      "Sân bóng Phạm Hùng",
+      "Sân banh Phạm Hùng",
+      "Sân bóng đá Phạm Hùng Quận 8"
+    ],
+    "sport": "football",
+    "district": "Quận 8",
+    "address": "Hẻm C7D/17e24, Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/ypSCaN9GdwykkPyW6",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-msc-mystery-thu-duc",
+    "name": "MSC Mystery Sports Complex",
+    "aliases": [
+      "MSC Mystery Sport Complex",
+      "Mystery Sports Complex",
+      "MSC",
+      "Sân bóng MSC Lê Hữu Kiều"
+    ],
+    "sport": "football",
+    "district": "TP. Thủ Đức",
+    "address": "80A Đ. Lê Hữu Kiều, Bình Trưng, Hồ Chí Minh 700000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/kEKBjTL3X7dWBKD5A",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (06:00–22:00)"
+  },
+  {
+    "id": "bd-an-phu-thu-duc",
+    "name": "Sân Bóng Đá An Phú Quận 2",
+    "aliases": [
+      "Football Field An Phu District 2",
+      "Sân bóng An Phú",
+      "Sân Bóng Đá An Phú",
+      "Sân bóng 93 Nguyễn Hoàng"
+    ],
+    "sport": "football",
+    "district": "TP. Thủ Đức",
+    "address": "93 Nguyễn Hoàng, Bình Trưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/TVMTtjWvj2zZuiLu7",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-hoang-kim-q7",
+    "name": "Sân Bóng Hoàng Kim",
+    "aliases": [
+      "Hoàng Kim",
+      "Sân Hoàng Kim Quận 7",
+      "Sân bóng 615 Huỳnh Tấn Phát"
+    ],
+    "sport": "football",
+    "district": "Quận 7",
+    "address": "615 Huỳnh Tấn Phát, Tân Thuận, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/RqSV66aLsvmBYsge6",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 05:00–02:00 hàng ngày"
+  },
+  {
+    "id": "bd-phuong-thao-q7",
+    "name": "Sân Bóng đá Phương Thảo (Quận 7)",
+    "aliases": [
+      "Phương Thảo",
+      "Sân Phương Thảo Quận 7",
+      "Sân bóng Phương Thảo Đào Trí"
+    ],
+    "sport": "football",
+    "district": "Quận 7",
+    "address": "206/6 Đ. Đào Trí, Quận 7, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/3nUSNyfwMF3xHfWz8",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-367-tan-binh",
+    "name": "SÂN BÓNG ĐÁ 367",
+    "aliases": [
+      "Sân 367",
+      "Sân bóng 367",
+      "Sân bóng đá 367 Hoàng Hoa Thám",
+      "Sân 367 Tân Bình"
+    ],
+    "sport": "football",
+    "district": "Tân Bình",
+    "address": "168A Hoàng Hoa Thám, Tân Bình, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/dNky9yE9SzYhk8qJ6",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "bd-phu-tho-1-q10",
+    "name": "Sân số 1 - Sân banh Phú Thọ",
+    "aliases": [
+      "Sân banh Phú Thọ",
+      "Sân Phú Thọ số 1",
+      "Sân bóng Phú Thọ Quận 10",
+      "Phú Thọ Lê Đại Hành"
+    ],
+    "sport": "football",
+    "district": "Quận 10",
+    "address": "2 Lê Đại Hành, Phú Thọ, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/GGaAdKzqCudDLs9f6",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "bd-chill-binh-tan",
+    "name": "Sân Banh CHILL",
+    "aliases": [
+      "CHILL",
+      "Sân Chill Bình Tân",
+      "Sân bóng đá Chill",
+      "Sân banh 399/45 Bình Thành"
+    ],
+    "sport": "football",
+    "district": "Bình Tân",
+    "address": "399/45 Bình Thành, Bình Tân, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/m5nxJN6otphE8JrXA",
+    "lat": null,
+    "lng": null,
+    "note": "T2–T7: 06:30–22:00; CN: 06:30–00:00"
+  },
+  {
+    "id": "br-29ballers-binh-thanh",
+    "name": "Sân Bóng Rổ 29Ballers",
+    "aliases": [
+      "29Ballers",
+      "29 Ballers",
+      "Sân bóng rổ 29Ballers Bình Quới",
+      "29Ballers Bình Thạnh"
+    ],
+    "sport": "basketball",
+    "district": "Bình Thạnh",
+    "address": "353/3 Bình Quới, Hồ Chí Minh 00700, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/jbuYNLufWox1fkfB7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (06:00–23:00)"
+  },
+  {
+    "id": "br-seventy-seven-q8",
+    "name": "Seventy-Seven Basketball Center Q8",
+    "aliases": [
+      "Seventy-Seven",
+      "77 Basketball Center",
+      "Seventy Seven Q8",
+      "Sân bóng rổ 77 Quận 8"
+    ],
+    "sport": "basketball",
+    "district": "Quận 8",
+    "address": "277A Đ. Bình Đông, Phú Định, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/WyeoCDACKDYPQWdK8",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "br-hb-q10",
+    "name": "Sân Bóng Rổ HB",
+    "aliases": [
+      "HB",
+      "Sân bóng rổ HB Quận 10",
+      "Sân bóng rổ 240 3 Tháng 2"
+    ],
+    "sport": "basketball",
+    "district": "Quận 10",
+    "address": "240 3 Tháng 2, Hòa Hưng, Hồ Chí Minh 70000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/kESTU2uPCqfyokn27",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "br-saigon-east-thu-duc",
+    "name": "Sân bóng rổ Saigon East",
+    "aliases": [
+      "Saigon East basketball court",
+      "Saigon East",
+      "Sân bóng rổ Saigon East Bình Trưng"
+    ],
+    "sport": "basketball",
+    "district": "TP. Thủ Đức",
+    "address": "QPXX+MHC, Bình Trưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/gcQ8ei9RCwLvJiYTA",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "br-next-up-thu-duc",
+    "name": "Next Up Basketball Thủ Đức",
+    "aliases": [
+      "Next Up Basketball",
+      "Next Up",
+      "Sân bóng rổ Next Up Thủ Đức"
+    ],
+    "sport": "basketball",
+    "district": "TP. Thủ Đức",
+    "address": "29/23 Đ. Số 4, Thủ Đức, Hồ Chí Minh 700000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/SeMtkH5d589pP91K8",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "cl-truong-tho-thu-duc",
+    "name": "Sân Cầu Lông Trường Thọ",
+    "aliases": [
+      "Trường Thọ",
+      "Sân cầu lông Trường Thọ Thủ Đức",
+      "Cầu lông 4 Số 8 Thủ Đức"
+    ],
+    "sport": "badminton",
+    "district": "TP. Thủ Đức",
+    "address": "4 Số 8, Thủ Đức, Hồ Chí Minh 700000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/UEBGc7JuRunNmW616",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (06:00–22:00)"
+  },
+  {
+    "id": "cl-boc-thu-duc",
+    "name": "Sân Cầu Lông Bóc",
+    "aliases": [
+      "Bóc",
+      "Sân Bóc",
+      "Sân cầu lông Bóc Phước Long",
+      "Cầu lông 20A Đường Số 16"
+    ],
+    "sport": "badminton",
+    "district": "TP. Thủ Đức",
+    "address": "20A Đường Số 16, Phước Long, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/6ZSEFwfwf1QCK8Px7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (05:00–23:00)"
+  },
+  {
+    "id": "cl-be-badminton-thu-duc",
+    "name": "Be Badminton - Quận 2 - Sân Cầu Lông",
+    "aliases": [
+      "Be Badminton",
+      "Be Badminton Q2",
+      "Be Badminton Quận 2",
+      "Sân cầu lông Be Badminton An Phú"
+    ],
+    "sport": "badminton",
+    "district": "TP. Thủ Đức",
+    "address": "55 Đ. Số 4, Khu đô thị An Phú An Khánh, Quận 2, Hồ Chí Minh 71300, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/JJm13CMqk4QE37pf6",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 00:00 (06:00–00:00)"
+  },
+  {
+    "id": "cl-binh-an-thu-duc",
+    "name": "Sân Cầu Lông Bình An Quận 2",
+    "aliases": [
+      "Sân Cầu Lông Bình An",
+      "Cầu lông Bình An",
+      "Bình An Quận 2",
+      "Sân Bình An An Khánh"
+    ],
+    "sport": "badminton",
+    "district": "TP. Thủ Đức",
+    "address": "11 Đường Số 29, Khu phố 1, An Khánh, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/gGnXSKVmdae1TBWv7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (05:00–22:00)"
+  },
+  {
+    "id": "cl-hung-phu-q8",
+    "name": "Sân cầu lông Hưng Phú Quận 8",
+    "aliases": [
+      "Hưng Phú Quận 8",
+      "Hưng Phú Q8",
+      "Cầu lông 833-835 Hưng Phú"
+    ],
+    "sport": "badminton",
+    "district": "Quận 8",
+    "address": "833-835 Đ. Hưng Phú, Chánh Hưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/MW9dsFRfCQM1nTuD8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (05:00–22:00)"
+  },
+  {
+    "id": "cl-hung-phu-bui-minh-truc-q8",
+    "name": "Sân cầu lông Hưng Phú",
+    "aliases": [
+      "Hưng Phú",
+      "Cầu lông Hưng Phú Bùi Minh Trực",
+      "Sân Hưng Phú Bình Đông"
+    ],
+    "sport": "badminton",
+    "district": "Quận 8",
+    "address": "Đường Bùi Minh Trực, Bình Đông, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/t4FLCT4ATbXXPk8u9",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "cl-nguyen-van-luong-go-vap",
+    "name": "Sân cầu lông Nguyễn Văn Lượng",
+    "aliases": [
+      "Nguyễn Văn Lượng",
+      "Cầu lông Nguyễn Văn Lượng Gò Vấp",
+      "Sân 70 Nguyễn Văn Lượng"
+    ],
+    "sport": "badminton",
+    "district": "Gò Vấp",
+    "address": "70 Đ. Nguyễn Văn Lượng, Gò Vấp, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/k62yzk9XLig1Fvsb7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:30 (05:00–23:30)"
+  },
+  {
+    "id": "cl-the-m-vo-van-van-binh-chanh",
+    "name": "Sân cầu lông The M Võ Văn Vân, Bình Chánh",
+    "aliases": [
+      "The M Võ Văn Vân",
+      "Sân The M",
+      "The M Badminton Bình Chánh"
+    ],
+    "sport": "badminton",
+    "district": "Bình Chánh",
+    "address": "A3/35, 187 Đ. Công Nghệ Mới, Tân Vĩnh Lộc, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/atBWBnkqPhd4S8kZ7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (05:00–23:00)"
+  },
+  {
+    "id": "pb-van-thanh-binh-thanh",
+    "name": "Sân Pickleball Văn Thánh",
+    "aliases": [
+      "Pickleball Văn Thánh",
+      "Văn Thánh",
+      "Sân 48/10 Điện Biên Phủ"
+    ],
+    "sport": "pickleball",
+    "district": "Bình Thạnh",
+    "address": "48/10 Điện Biên Phủ, Bình Thạnh, Hồ Chí Minh 72331, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/GL4ReRDmGGnZDsjRA",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (06:00–23:00)"
+  },
+  {
+    "id": "pb-ck77-binh-thanh",
+    "name": "PICKLEBALL CK77",
+    "aliases": [
+      "CK77",
+      "Pickleball CK77 Bình Thạnh",
+      "CK77 Nguyễn Hữu Cảnh"
+    ],
+    "sport": "pickleball",
+    "district": "Bình Thạnh",
+    "address": "129 Nguyễn Hữu Cảnh, Thạnh Mỹ Tây, Hồ Chí Minh 70000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/EovScoDc3Jit9dgB7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (06:00–22:00)"
+  },
+  {
+    "id": "pb-swin-q7",
+    "name": "Swin Pickleball Quận 7",
+    "aliases": [
+      "Swin Pickleball",
+      "Swin Q7",
+      "Swin Trần Xuân Soạn"
+    ],
+    "sport": "pickleball",
+    "district": "Quận 7",
+    "address": "555/1 Trần Xuân Soạn, cạnh chợ, Tân Hưng, Hồ Chí Minh 70000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/w3bZ3Jwstr6eryFf7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (06:00–23:00)"
+  },
+  {
+    "id": "pb-the-dinker-club-q7",
+    "name": "The Dinker Club - Premier Pickleball Arena",
+    "aliases": [
+      "The Dinker Club",
+      "Dinker Club",
+      "Dinker Club Him Lam",
+      "Premier Pickleball Arena Quận 7"
+    ],
+    "sport": "pickleball",
+    "district": "Quận 7",
+    "address": "2-4 Đ. số 9, Khu đô thị Him Lam, Tân Hưng, Hồ Chí Minh 70000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/RVvPVcyhLv8QjWdR6",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "pb-vias-academy-q7",
+    "name": "VIAS PICKLEBALL ACADEMY",
+    "aliases": [
+      "VIAS Pickleball",
+      "VIAS Academy",
+      "VIAS Quận 7",
+      "Pickleball 40 Ngô Thị Bì"
+    ],
+    "sport": "pickleball",
+    "district": "Quận 7",
+    "address": "40 Đ. Ngô Thị Bì, Tân Hưng, Hồ Chí Minh 700000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/fZjTqDvQrt5kDRwz9",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (06:00–22:00)"
+  },
+  {
+    "id": "pb-top-an-phu-thu-duc",
+    "name": "Top Pickleball An Phú",
+    "aliases": [
+      "TOP Pickleball",
+      "Top Pickleball Quận 2",
+      "Top Pickleball Cao Đức Lân"
+    ],
+    "sport": "pickleball",
+    "district": "TP. Thủ Đức",
+    "address": "179 Cao Đức Lân, Khu đô thị An Phú An Khánh, Bình Trưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/sn5QiPRMwZXupNXF7",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (05:00–22:00)"
+  },
+  {
+    "id": "pb-clb-q8",
+    "name": "Câu lạc bộ PICKLEBALL quận 8",
+    "aliases": [
+      "CLB Pickleball Quận 8",
+      "Pickleball Q8",
+      "Pickleball 505/12 Bình Đông"
+    ],
+    "sport": "pickleball",
+    "district": "Quận 8",
+    "address": "505/12 Đ. Bình Đông, Phú Định, Hồ Chí Minh 10000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/zHwpTkUceSrE9bfX9",
+    "lat": null,
+    "lng": null,
+    "note": ""
+  },
+  {
+    "id": "pb-mega-gym-q6",
+    "name": "Pickleball Mega Gym",
+    "aliases": [
+      "Mega Gym",
+      "Pickleball Mega Gym Quận 6",
+      "Mega Gym An Dương Vương"
+    ],
+    "sport": "pickleball",
+    "district": "Quận 6",
+    "address": "236 An Dương Vương, Bình Phú, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/Lz459ipsFfADQC7G8",
+    "lat": null,
+    "lng": null,
+    "note": "Mở cửa 24/24"
+  },
+  {
+    "id": "tn-saigon-5-center-thu-duc",
+    "name": "Sân Tennis Saigon 5 Center",
+    "aliases": [
+      "Saigon 5 Center",
+      "Tennis Saigon 5",
+      "Saigon 5 An Khánh"
+    ],
+    "sport": "tennis",
+    "district": "TP. Thủ Đức",
+    "address": "Khu phố 1, An Khánh, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/C2QbhANz9tBPuNfx8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (05:00–22:00)"
+  },
+  {
+    "id": "tn-hoang-thanh-trung-thu-duc",
+    "name": "CLB Tennis & Pickleball mái che Hoàng Thành Trung",
+    "aliases": [
+      "Hoàng Thành Trung",
+      "Tennis Hoàng Thành Trung",
+      "Pickleball Hoàng Thành Trung",
+      "Sân 141/3 Trần Não"
+    ],
+    "sport": "tennis",
+    "district": "TP. Thủ Đức",
+    "address": "141/3 Đ. Trần Não, An Khánh, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/yk5ixmZBhHp3Wbck8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:30 (05:00–23:30)"
+  },
+  {
+    "id": "tn-tennis-fans-league-thu-duc",
+    "name": "Tennis Fans League",
+    "aliases": [
+      "TFL",
+      "Tennis Fans League Thủ Đức",
+      "Sân tennis Đông Tây 1 Bình Trưng"
+    ],
+    "sport": "tennis",
+    "district": "TP. Thủ Đức",
+    "address": "Cạnh Trung tâm văn hóa TP.Thủ Đức, 03 Đ. Đông Tây 1, Khu Phố 5, Bình Trưng, Hồ Chí Minh 71300, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/rtYWqkYeX94M99YR9",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (07:00–22:00)"
+  },
+  {
+    "id": "tn-vinhomes-tan-cang-binh-thanh",
+    "name": "Sân quần vợt ngoài trời – Vinhomes Tân Cảng",
+    "aliases": [
+      "Sân quần vợt ngoài trời",
+      "Tennis Vinhomes Tân Cảng",
+      "Vinhomes Central Park Tennis",
+      "Sân 396 Trần Trọng Kim"
+    ],
+    "sport": "tennis",
+    "district": "Bình Thạnh",
+    "address": "396 Trần Trọng Kim, Vinhomes Tân Cảng, Thạnh Mỹ Tây, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/yeMzLjsQqQeVNyyF8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 21:00 (05:00–21:00)"
+  },
+  {
+    "id": "tn-truc-giang-q7",
+    "name": "Sân tennis Trúc Giang",
+    "aliases": [
+      "Trúc Giang",
+      "Tennis Trúc Giang Quận 7",
+      "Sân 17A Nguyễn Văn Quỳ"
+    ],
+    "sport": "tennis",
+    "district": "Quận 7",
+    "address": "17A Nguyễn Văn Quỳ, Tân Thuận, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/CmvuVCLBCW8kC7G79",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 22:00 (05:00–22:00)"
+  },
+  {
+    "id": "tn-jack-sport-binh-chanh",
+    "name": "Sân Tennis Jack Sport - Quận 8",
+    "aliases": [
+      "Jack Sport",
+      "Sân Jack Sport",
+      "Tennis Jack Sport Phạm Hùng",
+      "Jack Sport Bình Hưng"
+    ],
+    "sport": "tennis",
+    "district": "Bình Chánh",
+    "address": "61/36 Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/Q9yi9GgwfmMxh2PWA",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:30 (05:00–23:30)"
+  },
+  {
+    "id": "tn-infinity-academy-thu-duc",
+    "name": "Infinity Academy Tennis Pickleball",
+    "aliases": [
+      "Infinity Academy",
+      "Infinity Tennis Pickleball",
+      "Infinity Academy Long Phước"
+    ],
+    "sport": "tennis",
+    "district": "TP. Thủ Đức",
+    "address": "28 Long Phước, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/mdzdDDdtQgUTDM1C9",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 23:00 (06:00–23:00)"
+  },
+  {
+    "id": "bl-lam-son-q5",
+    "name": "Hồ bơi Lam Sơn",
+    "aliases": [
+      "Lam Son Swimming Pool",
+      "Hồ bơi Lam Sơn Quận 5",
+      "Lam Sơn Trần Bình Trọng"
+    ],
+    "sport": "swimming",
+    "district": "Quận 5",
+    "address": "242 Trần Bình Trọng, Chợ Quán, Hồ Chí Minh 700000, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/XHBwLDbyPVQKpcwH8",
+    "lat": null,
+    "lng": null,
+    "note": "T2 nghỉ; T3–CN: 06:00–11:30, 13:30–18:30"
+  },
+  {
+    "id": "bl-tan-da-69-q5",
+    "name": "Hồ bơi Tản Đà",
+    "aliases": [
+      "69 Swimming Pool",
+      "Hồ bơi 69",
+      "Hồ bơi 69 Tản Đà",
+      "Hồ bơi Tản Đà Quận 5"
+    ],
+    "sport": "swimming",
+    "district": "Quận 5",
+    "address": "69 Đ. Tản Đà, Chợ Lớn, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/8TYrSwUWtReTgXXN8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 18:15 (05:30–18:15)"
+  },
+  {
+    "id": "bl-hoa-binh-q8",
+    "name": "Hồ bơi Hòa Bình",
+    "aliases": [
+      "Hoa Binh Swimming Pool",
+      "Hồ bơi Hòa Bình Quận 8",
+      "Hồ bơi Hòa Bình Bình Chánh",
+      "Hồ bơi 9 Phạm Hùng"
+    ],
+    "sport": "swimming",
+    "district": "Quận 8",
+    "address": "9 Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/p1jNbmsYiGxG6TYi8",
+    "lat": null,
+    "lng": null,
+    "note": "Đóng cửa 19:00 (06:00–19:00)"
+  },
+  {
+    "id": "bl-phu-tho-q11",
+    "name": "Câu lạc bộ Phú Thọ",
+    "aliases": [
+      "Phu Tho Swimming and Diving Club",
+      "CLB Bơi Lặn Phú Thọ",
+      "Hồ bơi Phú Thọ Quận 11",
+      "Hồ bơi 215A Lý Thường Kiệt"
+    ],
+    "sport": "swimming",
+    "district": "Quận 11",
+    "address": "215A Đ. Lý Thường Kiệt, Phú Thọ, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/mecBFJbaJmwt7NEa9",
+    "lat": null,
+    "lng": null,
+    "note": "T2–T6: 05:30–11:30, 13:00–19:00; T7–CN: 05:30–12:00, 13:00–19:00"
+  },
+  {
+    "id": "bl-gym-boxing-q10",
+    "name": "HỒ BƠI GYM BOXING QUẬN 10",
+    "aliases": [
+      "Hồ bơi Gym Boxing Q10",
+      "Hồ bơi Thành Thái",
+      "Hồ bơi 7/28 Thành Thái"
+    ],
+    "sport": "swimming",
+    "district": "Quận 10",
+    "address": "7/28 Đ. Thành Thái, Quận 10, Hồ Chí Minh 00700, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/aE7QRGwbtXs1jqTE9",
+    "lat": null,
+    "lng": null,
+    "note": "T2: 13:00–20:00; T3/T5/T7/CN: 06:00–20:00; T4/T6: 07:30–20:00"
+  },
+  {
+    "id": "bl-tan-binh",
+    "name": "Hồ bơi Tân Bình",
+    "aliases": [
+      "Tan Binh Swimming Pool",
+      "Hồ bơi 67 Xuân Hồng",
+      "Hồ bơi Tân Bình Xuân Hồng"
+    ],
+    "sport": "swimming",
+    "district": "Tân Bình",
+    "address": "67 Xuân Hồng, Tân Sơn Nhất, Hồ Chí Minh, Việt Nam",
+    "mapsUrl": "https://maps.app.goo.gl/We3vRkG9MgBLCKx76",
+    "lat": null,
+    "lng": null,
+    "note": "T2/T3/T5–CN: 05:30–18:50; T4: 05:30–19:50"
   }
-]
-[
-{
-"id": "bd-kaly-thu-duc",
-"name": "Sân cỏ nhân tạo Kaly",
-"aliases": [
-"Kaly",
-"Sân Kaly",
-"Sân bóng Kaly",
-"Sân cỏ nhân tạo Kaly Thủ Đức"
-],
-"sport": "football",
-"district": "TP. Thủ Đức",
-"address": "179 Đình Phong Phú, Tăng Nhơn Phú, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/kAqPBSGKmmbQE8d49",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "bd-hiep-phu-4-thu-duc",
-"name": "Sân bóng đá Hiệp Phú 4",
-"aliases": [
-"Hiệp Phú 4",
-"Sân Hiệp Phú 4",
-"Sân bóng Hiệp Phú 4 Thủ Đức"
-],
-"sport": "football",
-"district": "TP. Thủ Đức",
-"address": "135/2 Đình Phong Phú, Tăng Nhơn Phú, Hồ Chí Minh 720300, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/3hrK6A2CHY8PjVBs9",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-quoc-hung-arena-q8",
-"name": "Sân bóng Quốc Hưng ARENA",
-"aliases": [
-"Quốc Hưng ARENA",
-"Quốc Hưng",
-"Sân bóng Quốc Hưng Quận 8",
-"Sân Quốc Hưng Trung Sơn"
-],
-"sport": "football",
-"district": "Quận 8",
-"address": "Phạm Hùng Hẻm C4, Đường Phạm Hùng, Quận 8, Gần Khu Trung Sơn, Bình Hưng, Hồ Chí Minh 739500, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/XoXJKMPeDwf7FDGt9",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-pham-hung-q8",
-"name": "Sân bóng đá Phạm Hùng",
-"aliases": [
-"Sân bóng Phạm Hùng",
-"Sân banh Phạm Hùng",
-"Sân bóng đá Phạm Hùng Quận 8"
-],
-"sport": "football",
-"district": "Quận 8",
-"address": "Hẻm C7D/17e24, Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/ypSCaN9GdwykkPyW6",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-msc-mystery-thu-duc",
-"name": "MSC Mystery Sports Complex",
-"aliases": [
-"MSC Mystery Sport Complex",
-"Mystery Sports Complex",
-"MSC",
-"Sân bóng MSC Lê Hữu Kiều"
-],
-"sport": "football",
-"district": "TP. Thủ Đức",
-"address": "80A Đ. Lê Hữu Kiều, Bình Trưng, Hồ Chí Minh 700000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/kEKBjTL3X7dWBKD5A",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (06:00–22:00)"
-},
-{
-"id": "bd-an-phu-thu-duc",
-"name": "Sân Bóng Đá An Phú Quận 2",
-"aliases": [
-"Football Field An Phu District 2",
-"Sân bóng An Phú",
-"Sân Bóng Đá An Phú",
-"Sân bóng 93 Nguyễn Hoàng"
-],
-"sport": "football",
-"district": "TP. Thủ Đức",
-"address": "93 Nguyễn Hoàng, Bình Trưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/TVMTtjWvj2zZuiLu7",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-hoang-kim-q7",
-"name": "Sân Bóng Hoàng Kim",
-"aliases": [
-"Hoàng Kim",
-"Sân Hoàng Kim Quận 7",
-"Sân bóng 615 Huỳnh Tấn Phát"
-],
-"sport": "football",
-"district": "Quận 7",
-"address": "615 Huỳnh Tấn Phát, Tân Thuận, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/RqSV66aLsvmBYsge6",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 05:00–02:00 hàng ngày"
-},
-{
-"id": "bd-phuong-thao-q7",
-"name": "Sân Bóng đá Phương Thảo (Quận 7)",
-"aliases": [
-"Phương Thảo",
-"Sân Phương Thảo Quận 7",
-"Sân bóng Phương Thảo Đào Trí"
-],
-"sport": "football",
-"district": "Quận 7",
-"address": "206/6 Đ. Đào Trí, Quận 7, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/3nUSNyfwMF3xHfWz8",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-367-tan-binh",
-"name": "SÂN BÓNG ĐÁ 367",
-"aliases": [
-"Sân 367",
-"Sân bóng 367",
-"Sân bóng đá 367 Hoàng Hoa Thám",
-"Sân 367 Tân Bình"
-],
-"sport": "football",
-"district": "Tân Bình",
-"address": "168A Hoàng Hoa Thám, Tân Bình, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/dNky9yE9SzYhk8qJ6",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "bd-phu-tho-1-q10",
-"name": "Sân số 1 - Sân banh Phú Thọ",
-"aliases": [
-"Sân banh Phú Thọ",
-"Sân Phú Thọ số 1",
-"Sân bóng Phú Thọ Quận 10",
-"Phú Thọ Lê Đại Hành"
-],
-"sport": "football",
-"district": "Quận 10",
-"address": "2 Lê Đại Hành, Phú Thọ, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/GGaAdKzqCudDLs9f6",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "bd-chill-binh-tan",
-"name": "Sân Banh CHILL",
-"aliases": [
-"CHILL",
-"Sân Chill Bình Tân",
-"Sân bóng đá Chill",
-"Sân banh 399/45 Bình Thành"
-],
-"sport": "football",
-"district": "Bình Tân",
-"address": "399/45 Bình Thành, Bình Tân, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/m5nxJN6otphE8JrXA",
-"lat": null,
-"lng": null,
-"note": "T2–T7: 06:30–22:00; CN: 06:30–00:00"
-},
-{
-"id": "br-29ballers-binh-thanh",
-"name": "Sân Bóng Rổ 29Ballers",
-"aliases": [
-"29Ballers",
-"29 Ballers",
-"Sân bóng rổ 29Ballers Bình Quới",
-"29Ballers Bình Thạnh"
-],
-"sport": "basketball",
-"district": "Bình Thạnh",
-"address": "353/3 Bình Quới, Hồ Chí Minh 00700, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/jbuYNLufWox1fkfB7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (06:00–23:00)"
-},
-{
-"id": "br-seventy-seven-q8",
-"name": "Seventy-Seven Basketball Center Q8",
-"aliases": [
-"Seventy-Seven",
-"77 Basketball Center",
-"Seventy Seven Q8",
-"Sân bóng rổ 77 Quận 8"
-],
-"sport": "basketball",
-"district": "Quận 8",
-"address": "277A Đ. Bình Đông, Phú Định, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/WyeoCDACKDYPQWdK8",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "br-hb-q10",
-"name": "Sân Bóng Rổ HB",
-"aliases": [
-"HB",
-"Sân bóng rổ HB Quận 10",
-"Sân bóng rổ 240 3 Tháng 2"
-],
-"sport": "basketball",
-"district": "Quận 10",
-"address": "240 3 Tháng 2, Hòa Hưng, Hồ Chí Minh 70000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/kESTU2uPCqfyokn27",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "br-saigon-east-thu-duc",
-"name": "Sân bóng rổ Saigon East",
-"aliases": [
-"Saigon East basketball court",
-"Saigon East",
-"Sân bóng rổ Saigon East Bình Trưng"
-],
-"sport": "basketball",
-"district": "TP. Thủ Đức",
-"address": "QPXX+MHC, Bình Trưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/gcQ8ei9RCwLvJiYTA",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "br-next-up-thu-duc",
-"name": "Next Up Basketball Thủ Đức",
-"aliases": [
-"Next Up Basketball",
-"Next Up",
-"Sân bóng rổ Next Up Thủ Đức"
-],
-"sport": "basketball",
-"district": "TP. Thủ Đức",
-"address": "29/23 Đ. Số 4, Thủ Đức, Hồ Chí Minh 700000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/SeMtkH5d589pP91K8",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "cl-truong-tho-thu-duc",
-"name": "Sân Cầu Lông Trường Thọ",
-"aliases": [
-"Trường Thọ",
-"Sân cầu lông Trường Thọ Thủ Đức",
-"Cầu lông 4 Số 8 Thủ Đức"
-],
-"sport": "badminton",
-"district": "TP. Thủ Đức",
-"address": "4 Số 8, Thủ Đức, Hồ Chí Minh 700000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/UEBGc7JuRunNmW616",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (06:00–22:00)"
-},
-{
-"id": "cl-boc-thu-duc",
-"name": "Sân Cầu Lông Bóc",
-"aliases": [
-"Bóc",
-"Sân Bóc",
-"Sân cầu lông Bóc Phước Long",
-"Cầu lông 20A Đường Số 16"
-],
-"sport": "badminton",
-"district": "TP. Thủ Đức",
-"address": "20A Đường Số 16, Phước Long, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/6ZSEFwfwf1QCK8Px7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (05:00–23:00)"
-},
-{
-"id": "cl-be-badminton-thu-duc",
-"name": "Be Badminton - Quận 2 - Sân Cầu Lông",
-"aliases": [
-"Be Badminton",
-"Be Badminton Q2",
-"Be Badminton Quận 2",
-"Sân cầu lông Be Badminton An Phú"
-],
-"sport": "badminton",
-"district": "TP. Thủ Đức",
-"address": "55 Đ. Số 4, Khu đô thị An Phú An Khánh, Quận 2, Hồ Chí Minh 71300, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/JJm13CMqk4QE37pf6",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 00:00 (06:00–00:00)"
-},
-{
-"id": "cl-binh-an-thu-duc",
-"name": "Sân Cầu Lông Bình An Quận 2",
-"aliases": [
-"Sân Cầu Lông Bình An",
-"Cầu lông Bình An",
-"Bình An Quận 2",
-"Sân Bình An An Khánh"
-],
-"sport": "badminton",
-"district": "TP. Thủ Đức",
-"address": "11 Đường Số 29, Khu phố 1, An Khánh, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/gGnXSKVmdae1TBWv7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (05:00–22:00)"
-},
-{
-"id": "cl-hung-phu-q8",
-"name": "Sân cầu lông Hưng Phú Quận 8",
-"aliases": [
-"Hưng Phú Quận 8",
-"Hưng Phú Q8",
-"Cầu lông 833-835 Hưng Phú"
-],
-"sport": "badminton",
-"district": "Quận 8",
-"address": "833-835 Đ. Hưng Phú, Chánh Hưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/MW9dsFRfCQM1nTuD8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (05:00–22:00)"
-},
-{
-"id": "cl-hung-phu-bui-minh-truc-q8",
-"name": "Sân cầu lông Hưng Phú",
-"aliases": [
-"Hưng Phú",
-"Cầu lông Hưng Phú Bùi Minh Trực",
-"Sân Hưng Phú Bình Đông"
-],
-"sport": "badminton",
-"district": "Quận 8",
-"address": "Đường Bùi Minh Trực, Bình Đông, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/t4FLCT4ATbXXPk8u9",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "cl-nguyen-van-luong-go-vap",
-"name": "Sân cầu lông Nguyễn Văn Lượng",
-"aliases": [
-"Nguyễn Văn Lượng",
-"Cầu lông Nguyễn Văn Lượng Gò Vấp",
-"Sân 70 Nguyễn Văn Lượng"
-],
-"sport": "badminton",
-"district": "Gò Vấp",
-"address": "70 Đ. Nguyễn Văn Lượng, Gò Vấp, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/k62yzk9XLig1Fvsb7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:30 (05:00–23:30)"
-},
-{
-"id": "cl-the-m-vo-van-van-binh-chanh",
-"name": "Sân cầu lông The M Võ Văn Vân, Bình Chánh",
-"aliases": [
-"The M Võ Văn Vân",
-"Sân The M",
-"The M Badminton Bình Chánh"
-],
-"sport": "badminton",
-"district": "Bình Chánh",
-"address": "A3/35, 187 Đ. Công Nghệ Mới, Tân Vĩnh Lộc, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/atBWBnkqPhd4S8kZ7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (05:00–23:00)"
-},
-{
-"id": "pb-van-thanh-binh-thanh",
-"name": "Sân Pickleball Văn Thánh",
-"aliases": [
-"Pickleball Văn Thánh",
-"Văn Thánh",
-"Sân 48/10 Điện Biên Phủ"
-],
-"sport": "pickleball",
-"district": "Bình Thạnh",
-"address": "48/10 Điện Biên Phủ, Bình Thạnh, Hồ Chí Minh 72331, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/GL4ReRDmGGnZDsjRA",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (06:00–23:00)"
-},
-{
-"id": "pb-ck77-binh-thanh",
-"name": "PICKLEBALL CK77",
-"aliases": [
-"CK77",
-"Pickleball CK77 Bình Thạnh",
-"CK77 Nguyễn Hữu Cảnh"
-],
-"sport": "pickleball",
-"district": "Bình Thạnh",
-"address": "129 Nguyễn Hữu Cảnh, Thạnh Mỹ Tây, Hồ Chí Minh 70000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/EovScoDc3Jit9dgB7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (06:00–22:00)"
-},
-{
-"id": "pb-swin-q7",
-"name": "Swin Pickleball Quận 7",
-"aliases": [
-"Swin Pickleball",
-"Swin Q7",
-"Swin Trần Xuân Soạn"
-],
-"sport": "pickleball",
-"district": "Quận 7",
-"address": "555/1 Trần Xuân Soạn, cạnh chợ, Tân Hưng, Hồ Chí Minh 70000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/w3bZ3Jwstr6eryFf7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (06:00–23:00)"
-},
-{
-"id": "pb-the-dinker-club-q7",
-"name": "The Dinker Club - Premier Pickleball Arena",
-"aliases": [
-"The Dinker Club",
-"Dinker Club",
-"Dinker Club Him Lam",
-"Premier Pickleball Arena Quận 7"
-],
-"sport": "pickleball",
-"district": "Quận 7",
-"address": "2-4 Đ. số 9, Khu đô thị Him Lam, Tân Hưng, Hồ Chí Minh 70000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/RVvPVcyhLv8QjWdR6",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "pb-vias-academy-q7",
-"name": "VIAS PICKLEBALL ACADEMY",
-"aliases": [
-"VIAS Pickleball",
-"VIAS Academy",
-"VIAS Quận 7",
-"Pickleball 40 Ngô Thị Bì"
-],
-"sport": "pickleball",
-"district": "Quận 7",
-"address": "40 Đ. Ngô Thị Bì, Tân Hưng, Hồ Chí Minh 700000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/fZjTqDvQrt5kDRwz9",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (06:00–22:00)"
-},
-{
-"id": "pb-top-an-phu-thu-duc",
-"name": "Top Pickleball An Phú",
-"aliases": [
-"TOP Pickleball",
-"Top Pickleball Quận 2",
-"Top Pickleball Cao Đức Lân"
-],
-"sport": "pickleball",
-"district": "TP. Thủ Đức",
-"address": "179 Cao Đức Lân, Khu đô thị An Phú An Khánh, Bình Trưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/sn5QiPRMwZXupNXF7",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (05:00–22:00)"
-},
-{
-"id": "pb-clb-q8",
-"name": "Câu lạc bộ PICKLEBALL quận 8",
-"aliases": [
-"CLB Pickleball Quận 8",
-"Pickleball Q8",
-"Pickleball 505/12 Bình Đông"
-],
-"sport": "pickleball",
-"district": "Quận 8",
-"address": "505/12 Đ. Bình Đông, Phú Định, Hồ Chí Minh 10000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/zHwpTkUceSrE9bfX9",
-"lat": null,
-"lng": null,
-"note": ""
-},
-{
-"id": "pb-mega-gym-q6",
-"name": "Pickleball Mega Gym",
-"aliases": [
-"Mega Gym",
-"Pickleball Mega Gym Quận 6",
-"Mega Gym An Dương Vương"
-],
-"sport": "pickleball",
-"district": "Quận 6",
-"address": "236 An Dương Vương, Bình Phú, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/Lz459ipsFfADQC7G8",
-"lat": null,
-"lng": null,
-"note": "Mở cửa 24/24"
-},
-{
-"id": "tn-saigon-5-center-thu-duc",
-"name": "Sân Tennis Saigon 5 Center",
-"aliases": [
-"Saigon 5 Center",
-"Tennis Saigon 5",
-"Saigon 5 An Khánh"
-],
-"sport": "tennis",
-"district": "TP. Thủ Đức",
-"address": "Khu phố 1, An Khánh, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/C2QbhANz9tBPuNfx8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (05:00–22:00)"
-},
-{
-"id": "tn-hoang-thanh-trung-thu-duc",
-"name": "CLB Tennis & Pickleball mái che Hoàng Thành Trung",
-"aliases": [
-"Hoàng Thành Trung",
-"Tennis Hoàng Thành Trung",
-"Pickleball Hoàng Thành Trung",
-"Sân 141/3 Trần Não"
-],
-"sport": "tennis",
-"district": "TP. Thủ Đức",
-"address": "141/3 Đ. Trần Não, An Khánh, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/yk5ixmZBhHp3Wbck8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:30 (05:00–23:30)"
-},
-{
-"id": "tn-tennis-fans-league-thu-duc",
-"name": "Tennis Fans League",
-"aliases": [
-"TFL",
-"Tennis Fans League Thủ Đức",
-"Sân tennis Đông Tây 1 Bình Trưng"
-],
-"sport": "tennis",
-"district": "TP. Thủ Đức",
-"address": "Cạnh Trung tâm văn hóa TP.Thủ Đức, 03 Đ. Đông Tây 1, Khu Phố 5, Bình Trưng, Hồ Chí Minh 71300, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/rtYWqkYeX94M99YR9",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (07:00–22:00)"
-},
-{
-"id": "tn-vinhomes-tan-cang-binh-thanh",
-"name": "Sân quần vợt ngoài trời – Vinhomes Tân Cảng",
-"aliases": [
-"Sân quần vợt ngoài trời",
-"Tennis Vinhomes Tân Cảng",
-"Vinhomes Central Park Tennis",
-"Sân 396 Trần Trọng Kim"
-],
-"sport": "tennis",
-"district": "Bình Thạnh",
-"address": "396 Trần Trọng Kim, Vinhomes Tân Cảng, Thạnh Mỹ Tây, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/yeMzLjsQqQeVNyyF8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 21:00 (05:00–21:00)"
-},
-{
-"id": "tn-truc-giang-q7",
-"name": "Sân tennis Trúc Giang",
-"aliases": [
-"Trúc Giang",
-"Tennis Trúc Giang Quận 7",
-"Sân 17A Nguyễn Văn Quỳ"
-],
-"sport": "tennis",
-"district": "Quận 7",
-"address": "17A Nguyễn Văn Quỳ, Tân Thuận, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/CmvuVCLBCW8kC7G79",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 22:00 (05:00–22:00)"
-},
-{
-"id": "tn-jack-sport-binh-chanh",
-"name": "Sân Tennis Jack Sport - Quận 8",
-"aliases": [
-"Jack Sport",
-"Sân Jack Sport",
-"Tennis Jack Sport Phạm Hùng",
-"Jack Sport Bình Hưng"
-],
-"sport": "tennis",
-"district": "Bình Chánh",
-"address": "61/36 Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/Q9yi9GgwfmMxh2PWA",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:30 (05:00–23:30)"
-},
-{
-"id": "tn-infinity-academy-thu-duc",
-"name": "Infinity Academy Tennis Pickleball",
-"aliases": [
-"Infinity Academy",
-"Infinity Tennis Pickleball",
-"Infinity Academy Long Phước"
-],
-"sport": "tennis",
-"district": "TP. Thủ Đức",
-"address": "28 Long Phước, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/mdzdDDdtQgUTDM1C9",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 23:00 (06:00–23:00)"
-},
-{
-"id": "bl-lam-son-q5",
-"name": "Hồ bơi Lam Sơn",
-"aliases": [
-"Lam Son Swimming Pool",
-"Hồ bơi Lam Sơn Quận 5",
-"Lam Sơn Trần Bình Trọng"
-],
-"sport": "swimming",
-"district": "Quận 5",
-"address": "242 Trần Bình Trọng, Chợ Quán, Hồ Chí Minh 700000, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/XHBwLDbyPVQKpcwH8",
-"lat": null,
-"lng": null,
-"note": "T2 nghỉ; T3–CN: 06:00–11:30, 13:30–18:30"
-},
-{
-"id": "bl-tan-da-69-q5",
-"name": "Hồ bơi Tản Đà",
-"aliases": [
-"69 Swimming Pool",
-"Hồ bơi 69",
-"Hồ bơi 69 Tản Đà",
-"Hồ bơi Tản Đà Quận 5"
-],
-"sport": "swimming",
-"district": "Quận 5",
-"address": "69 Đ. Tản Đà, Chợ Lớn, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/8TYrSwUWtReTgXXN8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 18:15 (05:30–18:15)"
-},
-{
-"id": "bl-hoa-binh-q8",
-"name": "Hồ bơi Hòa Bình",
-"aliases": [
-"Hoa Binh Swimming Pool",
-"Hồ bơi Hòa Bình Quận 8",
-"Hồ bơi Hòa Bình Bình Chánh",
-"Hồ bơi 9 Phạm Hùng"
-],
-"sport": "swimming",
-"district": "Quận 8",
-"address": "9 Đ. Phạm Hùng, Bình Hưng, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/p1jNbmsYiGxG6TYi8",
-"lat": null,
-"lng": null,
-"note": "Đóng cửa 19:00 (06:00–19:00)"
-},
-{
-"id": "bl-phu-tho-q11",
-"name": "Câu lạc bộ Phú Thọ",
-"aliases": [
-"Phu Tho Swimming and Diving Club",
-"CLB Bơi Lặn Phú Thọ",
-"Hồ bơi Phú Thọ Quận 11",
-"Hồ bơi 215A Lý Thường Kiệt"
-],
-"sport": "swimming",
-"district": "Quận 11",
-"address": "215A Đ. Lý Thường Kiệt, Phú Thọ, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/mecBFJbaJmwt7NEa9",
-"lat": null,
-"lng": null,
-"note": "T2–T6: 05:30–11:30, 13:00–19:00; T7–CN: 05:30–12:00, 13:00–19:00"
-},
-{
-"id": "bl-gym-boxing-q10",
-"name": "HỒ BƠI GYM BOXING QUẬN 10",
-"aliases": [
-"Hồ bơi Gym Boxing Q10",
-"Hồ bơi Thành Thái",
-"Hồ bơi 7/28 Thành Thái"
-],
-"sport": "swimming",
-"district": "Quận 10",
-"address": "7/28 Đ. Thành Thái, Quận 10, Hồ Chí Minh 00700, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/aE7QRGwbtXs1jqTE9",
-"lat": null,
-"lng": null,
-"note": "T2: 13:00–20:00; T3/T5/T7/CN: 06:00–20:00; T4/T6: 07:30–20:00"
-},
-{
-"id": "bl-tan-binh",
-"name": "Hồ bơi Tân Bình",
-"aliases": [
-"Tan Binh Swimming Pool",
-"Hồ bơi 67 Xuân Hồng",
-"Hồ bơi Tân Bình Xuân Hồng"
-],
-"sport": "swimming",
-"district": "Tân Bình",
-"address": "67 Xuân Hồng, Tân Sơn Nhất, Hồ Chí Minh, Việt Nam",
-"mapsUrl": "https://maps.app.goo.gl/We3vRkG9MgBLCKx76",
-"lat": null,
-"lng": null,
-"note": "T2/T3/T5–CN: 05:30–18:50; T4: 05:30–19:50"
-}
 ]

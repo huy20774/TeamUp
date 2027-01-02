@@ -935,6 +935,29 @@ function areAddressesConflicting(typedAddr, refAddr) {
   return false;
 }
 
+function splitPlaceNameAndAddress(text = '') {
+  const raw = String(text || '').trim();
+  if (!raw) return { name: '', address: '' };
+  let depth = 0;
+  let splitIdx = -1;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (ch === ',' && depth === 0) {
+      splitIdx = i;
+      break;
+    }
+  }
+  if (splitIdx > 0) {
+    return {
+      name: raw.slice(0, splitIdx).trim(),
+      address: raw.slice(splitIdx + 1).trim(),
+    };
+  }
+  return { name: raw, address: '' };
+}
+
 function parseGoogleMapsUrlClient(rawUrl) {
   let name = '';
   let address = '';
@@ -947,13 +970,9 @@ function parseGoogleMapsUrlClient(rawUrl) {
       const rawPlace = placeMatch[1].replace(/\+/g, ' ');
       let decoded = rawPlace.trim();
       try { decoded = decodeURIComponent(rawPlace).trim(); } catch { /* ignore */ }
-      const idx = decoded.indexOf(',');
-      if (idx > 0) {
-        name = decoded.slice(0, idx).trim();
-        address = decoded.slice(idx + 1).trim();
-      } else {
-        name = decoded;
-      }
+      const parsedPlace = splitPlaceNameAndAddress(decoded);
+   name = parsedPlace.name;
+   address = parsedPlace.address;
     }
     const pinMatch = rawUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
     const atMatch = rawUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
@@ -973,19 +992,20 @@ function parseGoogleMapsUrlClient(rawUrl) {
         lat = parseFloat(coordQ[1]);
         lng = parseFloat(coordQ[2]);
       } else if (!coordQ && !name) {
-        const idx = qVal.indexOf(',');
-        if (idx > 0) {
-          name = qVal.slice(0, idx).trim();
-          address = qVal.slice(idx + 1).trim();
-        } else {
-          name = qVal.trim();
-        }
+        const parsedQ = splitPlaceNameAndAddress(qVal);
+     name = parsedQ.name;
+     address = parsedQ.address;
       }
     }
   } catch {
     // ignore invalid URL
   }
-  return { name, address, lat, lng };
+ return {
+  name: cleanGoogleMapsAddress(name),
+  address: cleanGoogleMapsAddress(address),
+  lat,
+  lng,
+};
 }
 
 function evaluateCreateAddressWarning() {

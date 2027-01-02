@@ -2760,6 +2760,7 @@ async function handleJoinSubmit(event, matchId) {
   const sendJoin = async () => {
     const res = await apiRequest(`/matches/${matchId}/join`, {
       method: 'POST',
+      headers: getAuthHeaders(matchId),
       body: JSON.stringify(payload),
     });
     if (res.member_token) {
@@ -2770,43 +2771,76 @@ async function handleJoinSubmit(event, matchId) {
     await loadMatches({ silent: true });
   };
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Đang gửi...';
-  try {
-    await sendJoin();
-  } catch (err) {
-    if (err.status === 409 && err.code === 'ADDRESS_WARNING_CONFIRM_REQUIRED') {
+ while (true) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang gửi...';
+    try {
+      await sendJoin();
+      return;
+    } catch (err) {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Xác nhận tham gia';
-      const serverWarn = err.data?.address_warning;
-      const confirmed = await openWarningConfirmModal({
-        title: '⚠ Xác nhận tham gia nhóm',
-        lead: 'Địa chỉ của nhóm này đang có cảnh báo không khớp. Bạn có xác nhận vẫn muốn tham gia không?',
-        reasons: serverWarn?.reasons || ['Địa chỉ sân chưa khớp.'],
-        note: 'Hãy kiểm tra lại link Google Maps hoặc liên hệ trưởng nhóm trước khi tới sân.',
-        cancelText: 'Quay lại kiểm tra',
-        proceedText: 'Xác nhận vẫn tham gia',
-      });
-      if (!confirmed) return;
-      payload.confirm_address_warning = true;
-      if (confirmBox) confirmBox.checked = true;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Đang gửi...';
-      try {
-        await sendJoin();
-        return;
-      } catch (retryErr) {
-        errEl.textContent = retryErr.message;
-        errEl.classList.remove('hidden');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Xác nhận tham gia';
-        return;
+
+      if (
+        err.status === 409 &&
+        err.code === 'ADDRESS_WARNING_CONFIRM_REQUIRED' &&
+        !payload.confirm_address_warning
+      ) {
+        const serverWarn = err.data?.address_warning;
+        const confirmed = await openWarningConfirmModal({
+          title: '⚠️ Xác nhận tham gia nhóm',
+          lead: 'Địa chỉ của nhóm này đang có cảnh báo không khớp. Bạn có xác nhận vẫn muốn tham gia không?',
+          reasons: serverWarn?.reasons || ['Địa chỉ sân chưa khớp.'],
+          note: 'Hãy kiểm tra lại link Google Maps hoặc liên hệ trưởng nhóm trước khi tới sân.',
+          cancelText: 'Quay lại kiểm tra',
+          proceedText: 'Xác nhận vẫn tham gia',
+        });
+        if (!confirmed) return;
+        payload.confirm_address_warning = true;
+        if (confirmBox) confirmBox.checked = true;
+        continue;
       }
+
+      if (
+        err.status === 409 &&
+        err.code === 'MULTI_MATCH_CONFIRM_REQUIRED' &&
+        !payload.confirm_multi_join
+      ) {
+        const activeMatches = Array.isArray(err.data?.active_matches)
+          ? err.data.active_matches
+          : [];
+        const activeCount =
+          Number(err.data?.active_match_count) || activeMatches.length || 1;
+        const reasons = [
+          ...activeMatches.map((m) => {
+            const statusText = m.status === 'full' ? 'Đã đủ' : 'Đang mở';
+            const timeText = m.start_time
+              ? ` · ${String(m.start_time).replace('T', ' ').slice(0, 16)}`
+              : '';
+            return `${m.title || `Nhóm #${m.id}`} (${statusText}${timeText})`;
+          }),
+          ...(activeCount > activeMatches.length
+            ? [`...và ${activeCount - activeMatches.length} nhóm khác.`]
+            : []),
+          'Nếu vắng mặt mà không rời nhóm trước và bị người khác báo cáo, bạn có thể bị trừ điểm uy tín.',
+        ];
+        const confirmed = await openWarningConfirmModal({
+          title: '⚠️ Cảnh báo tham gia nhiều nhóm',
+          lead: `Bạn đã tham gia ${activeCount} nhóm khác chưa kết thúc. Nếu tham gia thêm nhóm này, bạn có chắc chắn mình sẽ có mặt đầy đủ không?`,
+          reasons,
+          note: 'Hệ thống điểm uy tín sẽ sớm áp dụng để hạn chế tình trạng giữ chỗ ảo / phá nhóm.',
+          cancelText: 'Quay lại',
+          proceedText: 'Tôi chắc chắn tham gia',
+        });
+        if (!confirmed) return;
+        payload.confirm_multi_join = true;
+        continue;
+      }
+
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+      return;
     }
-    errEl.textContent = err.message;
-    errEl.classList.remove('hidden');
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Xác nhận tham gia';
   }
 }
 

@@ -344,6 +344,19 @@ function updatePhoneHint(inputEl, hintEl) {
 }
 
 // --- Google Maps, chuẩn hóa tiếng Việt & Tìm sân 2 chiều ---
+
+function cleanGoogleMapsAddress(raw = '') {
+  return String(raw || '')
+    // Lọc câu mô tả mặc định tiếng Việt của Google Maps (kể cả khi dính sát số nhà)
+    .replace(/tìm\s*kiếm\s*các\s*doanh\s*nghiệp\s*địa\s*phương\s*,?\s*xem\s*bản\s*đồ\s*và\s*tìm\s*/gi, '')
+    .replace(/\s*chỉ\s*đường\s*trên\s*google\s*maps\.?/gi, '')
+    // Dự phòng nếu Google Maps trả mô tả tiếng Anh
+    .replace(/find\s+local\s+businesses\s*,?\s*view\s+maps\s+and\s+get\s+driving\s+directions\s+in\s+google\s+maps\.?/gi, '')
+    .replace(/^\s*[,·•\-–—|]+\s*|\s*[,·•\-–—|]+\s*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function normalizeVi(str = '') {
   return String(str)
     .normalize('NFD')

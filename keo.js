@@ -1513,6 +1513,19 @@ function getAuthAccessToken() {
   return String(s?.accessToken || s?.token || '').trim();
 }
 
+function getAuthHeaders(matchId) {
+  const headers = {};
+  const accessToken = getAuthAccessToken();
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+  const hostToken = getHostToken(matchId);
+  const memberToken = getMemberToken(matchId);
+  if (hostToken) headers['X-Host-Token'] = hostToken;
+  if (memberToken) headers['X-Member-Token'] = memberToken;
+  return headers;
+}
+
 function applySavedDarkMode() {
   let isDark = false;
   try {

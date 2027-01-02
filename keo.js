@@ -2054,6 +2054,28 @@ function renderDetailModal(detail) {
   ? participants.map((p) => renderParticipantItem(p, isViewerHost, isParticipant, match.status)).join('')
   : '<p class="stats-text">Chưa có thành viên tham gia.</p>';
 
+  const sessionUser = readSharedSession();
+  const prefillName = String(
+    sessionUser?.display_name ||
+    sessionUser?.fullName ||
+    sessionUser?.full_name ||
+    sessionUser?.name ||
+    sessionUser?.user?.display_name ||
+    sessionUser?.user?.fullName ||
+    sessionUser?.user?.full_name ||
+    sessionUser?.user?.name ||
+    ''
+  ).trim();
+  const rawPrefillPhone = String(
+    sessionUser?.phone ||
+    sessionUser?.phone_number ||
+    sessionUser?.contact ||
+    sessionUser?.user?.phone ||
+    sessionUser?.user?.phone_number ||
+    ''
+  ).trim();
+  const prefillPhone = rawPrefillPhone ? normalizeVnPhone(rawPrefillPhone) : '';
+  
   const joinSectionHtml = isParticipant
     ? `<div class="detail-section"><div class="banner" style="background:var(--ok-bg); color:var(--ok-text); border-color:#bde7cf; margin-bottom:0;">Bạn đã tham gia nhóm này${isViewerHost ? ' · Trưởng nhóm' : ''}.</div></div>`
     : canJoin
@@ -2064,11 +2086,11 @@ function renderDetailModal(detail) {
             <div class="form-row-2">
               <label class="field">
                 <span>Tên / Nickname *</span>
-                <input type="text" id="jName" required maxlength="80" placeholder="VD: Nguyễn Văn A" />
+                <input type="text" id="jName" required maxlength="80" placeholder="VD: Nguyễn Văn A" value="${escapeHtml(prefillName)}" />
               </label>
               <label class="field">
                 <span>Số điện thoại *</span>
-                <input type="tel" id="jContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" />
+                <input type="tel" id="jContact" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="VD: 0912345678" value="${escapeHtml(prefillPhone)}" />
                 <div id="jPhoneHint" class="field-hint"></div>
               </label>
             </div>
@@ -2240,6 +2262,7 @@ function renderDetailModal(detail) {
     const jHint = document.getElementById('jPhoneHint');
     jContact.addEventListener('input', () => updatePhoneHint(jContact, jHint));
     joinForm.addEventListener('submit', (e) => handleJoinSubmit(e, match.id));
+    if (jContact.value.trim()) updatePhoneHint(jContact, jHint);
   }
 
   const chatForm = document.getElementById('chatForm');
